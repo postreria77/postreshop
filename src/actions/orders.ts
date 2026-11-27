@@ -8,7 +8,10 @@ import {
   DisabledDateTimes,
   Pasteles,
 } from "astro:db";
-import { createStripeCheckout, generateDiscountArray } from "@/lib/stripe";
+import { createStripeCheckout, stripe } from "@/lib/stripe";
+
+import { getCakePromotionPercent } from "@/lib/cakePromotions";
+import { preparePromotionCheckout } from "@/lib/promotionCheckout";
 
 import type { OrderProduct } from "db/config";
 
@@ -111,23 +114,36 @@ export const orders = {
         });
       }
 
-      // Parse items for Stripe session
-      const isAbueloDate = fecha?.slice(0, 10) === "2026-08-28";
-
-      const line_items = parsedProducts
-        .filter((producto: OrderProduct) => producto.stripePriceId)
-        .map((producto: OrderProduct) => ({
-          price:
-            isAbueloDate && producto.discountedStripePriceId
-              ? producto.discountedStripePriceId
-              : producto.stripePriceId,
-          quantity: producto.cantidad,
-        }));
+      const orderCreatedAt = new Date();
+      const promotionCakes = getCakePromotionPercent(orderCreatedAt)
+        ? await db.select().from(Pasteles).where(eq(Pasteles.archived, false))
+        : [];
+      let line_items;
+      try {
+        const checkout = await preparePromotionCheckout(
+          parsedProducts,
+          promotionCakes,
+          (id) => stripe.prices.retrieve(id),
+          orderCreatedAt,
+          fecha,
+        );
+        parsedProducts = checkout.orderProducts;
+        line_items = checkout.lineItems;
+      } catch (error) {
+        throw new ActionError({
+          code: "BAD_REQUEST",
+          message:
+            error instanceof Error
+              ? error.message
+              : "No se pudo calcular el precio. Intenta nuevamente.",
+        });
+      }
 
       if (line_items.length === 0) {
         throw new ActionError({
           code: "BAD_REQUEST",
-          message: "No hay productos válidos en el carrito. Intente nuevamente.",
+          message:
+            "No hay productos válidos en el carrito. Intente nuevamente.",
         });
       }
 
@@ -196,7 +212,7 @@ export const orders = {
 
       // hora México (segura)
       const mexicoTime = new Date(
-        now.toLocaleString("en-US", { timeZone: "America/Monterrey" })
+        now.toLocaleString("en-US", { timeZone: "America/Monterrey" }),
       );
 
       const currentHour = mexicoTime.getHours();
@@ -269,14 +285,14 @@ export const orders = {
       const order = await db
         .insert(Orders)
         .values({
-          productos,
+          productos: JSON.stringify(parsedProducts),
           tel,
           email,
           nombre: nombreCompleto.toLowerCase(),
           sucursal,
           fecha: fechaCompleta,
           estado: "Pendiente",
-          creado: new Date().toISOString(),
+          creado: orderCreatedAt.toISOString(),
           modificado: new Date().toISOString(),
         })
         .returning();

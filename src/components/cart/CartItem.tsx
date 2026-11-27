@@ -1,9 +1,9 @@
-import { type CartItem, removeCartItem, selectedDeliveryDate } from "@/store";
-import { useStore } from "@nanostores/react";
+import { type CartItem, removeCartItem } from "@/store";
 
-const ABUELO_DATE = "2026-08-28";
 const fmt = (n: number) =>
-  new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(n);
+  new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(
+    n,
+  );
 
 export default function CartItem({
   item,
@@ -18,10 +18,7 @@ export default function CartItem({
     removeCartItem(item.price);
   };
 
-  const $deliveryDate = useStore(selectedDeliveryDate);
-  const isAbueloDay = $deliveryDate === ABUELO_DATE;
-  const hasDiscount =
-    item.price.discount > 0 || (isAbueloDay && !!item.discountedAmount);
+  const hasDiscount = getDiscountedTotal(item) < getTotal(item);
 
   return (
     <li

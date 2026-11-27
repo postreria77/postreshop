@@ -3,6 +3,9 @@ import { useStore } from "@nanostores/react";
 import type { OrderProduct } from "db/config";
 import { useEffect } from "react";
 
+import { useCakePromotion } from "../cart/useCakePromotion";
+import { getPromotionalAmount } from "@/lib/cakePromotions";
+
 // Fechas bloqueadas
 const DISABLED_DATES = ["2025-12-25", "2026-01-01"];
 
@@ -16,6 +19,7 @@ export default function CheckoutProductsInput({
   selectedDate: any;
   onPistacheBlocked?: () => void;
 }) {
+  const promotionPercent = useCakePromotion();
   const $items = useStore(cartItems);
 
   const DISCOUNT_DATE = "2026-08-28";
@@ -39,9 +43,12 @@ export default function CheckoutProductsInput({
     id: item.id,
     id_pasteleria: item.id_pasteleria,
     cantidad: item.quantity,
-    precio: isDiscountDate && item.discountedAmount
-      ? item.discountedAmount / 100
-      : item.price.amount / 100,
+    precio:
+      promotionPercent && item.category === "pasteles"
+        ? getPromotionalAmount(item.price.amount, promotionPercent) / 100
+        : isDiscountDate && item.discountedAmount
+          ? item.discountedAmount / 100
+          : item.price.amount / 100,
     stripePriceId: item.price.id,
     discountedStripePriceId: item.discountedPrice,
     presentacion: item.size,

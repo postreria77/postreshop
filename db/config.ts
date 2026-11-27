@@ -133,6 +133,7 @@ export type OrderProduct = {
   cantidad: number;
   stripePriceId: string;
   discountedStripePriceId?: string;
+  promotionPercent?: 10 | 20;
   precio: number;
   categoria: ProductCategoryTypes;
   presentacion:

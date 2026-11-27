@@ -3,9 +3,13 @@ import { cartItems, selectedDeliveryDate } from "@/store";
 import CartItem from "./CartItem";
 import type { CartItem as CartItemType } from "@/store";
 
+import { useCakePromotion } from "./useCakePromotion";
+import { getPromotionalAmount } from "@/lib/cakePromotions";
+
 const ABUELO_DATE = "2026-08-28";
 
 export default function CartList() {
+  const promotionPercent = useCakePromotion();
   const $items = useStore(cartItems);
   const $deliveryDate = useStore(selectedDeliveryDate);
   const isAbueloDay = $deliveryDate === ABUELO_DATE;
@@ -15,6 +19,12 @@ export default function CartList() {
   }
 
   function getDiscountedTotal(item: CartItemType) {
+    if (promotionPercent && item.category === "pasteles") {
+      return (
+        getPromotionalAmount(item.price.amount, promotionPercent) *
+        item.quantity
+      );
+    }
     if (isAbueloDay && item.discountedAmount) {
       return item.discountedAmount * item.quantity;
     }
@@ -23,6 +33,12 @@ export default function CartList() {
 
   return (
     <div>
+      {promotionPercent > 0 && (
+        <p className="mb-4">
+          {promotionPercent}% de descuento en todos los pasteles. Se aplica
+          según el día en que realizas tu pedido, hora de Monterrey.
+        </p>
+      )}
       {Object.keys($items).length === 0 ? (
         <p className="mb-4">No hay artículos en el carrito</p>
       ) : (

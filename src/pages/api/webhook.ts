@@ -59,7 +59,9 @@ export async function getSentProducts(
         producto.categoria,
         producto.presentacion,
       );
-      const precio = await fetchPrice(producto.stripePriceId, producto.precio);
+      const precio = producto.promotionPercent
+        ? producto.precio
+        : await fetchPrice(producto.stripePriceId, producto.precio);
 
       if (brand === "pasteleria") {
         return {
