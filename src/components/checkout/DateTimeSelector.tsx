@@ -130,9 +130,9 @@ export function DateTimeSelector({
     const [, month, day] = formattedSelectedDate.split("-");
     const mmdd = `${month}-${day}`;
 
-    // 24 y 31 de diciembre → 1 pm a 5 pm
+    // 24 y 31 de diciembre → 1 pm a 7 pm
     if (mmdd === "12-24" || mmdd === "12-31") {
-      return { min: new Time(13), max: new Time(17) };
+      return { min: new Time(13), max: new Time(19) };
     }
 
     // 25 de diciembre → 3 pm a 8 pm
@@ -140,9 +140,9 @@ export function DateTimeSelector({
       return { min: new Time(15), max: new Time(20) };
     }
 
-    // 1 de enero → 3 pm a 7 pm
+    // 1 de enero → 1 pm a 7 pm
     if (mmdd === "01-01") {
-      return { min: new Time(15), max: new Time(19) };
+      return { min: new Time(13), max: new Time(19) };
     }
 
     return null;
