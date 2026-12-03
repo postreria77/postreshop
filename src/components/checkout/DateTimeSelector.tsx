@@ -135,8 +135,13 @@ export function DateTimeSelector({
       return { min: new Time(13), max: new Time(17) };
     }
 
-    // 25 de diciembre y 1 de enero → 3 pm a 7 pm
-    if (mmdd === "12-25" || mmdd === "01-01") {
+    // 25 de diciembre → 3 pm a 8 pm
+    if (mmdd === "12-25") {
+      return { min: new Time(15), max: new Time(20) };
+    }
+
+    // 1 de enero → 3 pm a 7 pm
+    if (mmdd === "01-01") {
       return { min: new Time(15), max: new Time(19) };
     }
 
