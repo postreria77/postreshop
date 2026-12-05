@@ -88,6 +88,33 @@ export const orders = {
     handler: async (input) => {
       const { productos, tel, email, nombre, apellido, sucursal, fecha, hora } =
         input;
+      
+      const holidayOrderBranch = ["109", "536"].includes(
+        String(sucursal ?? "").trim(),
+      );
+      const orderMonthDay = (fecha ?? "").slice(5, 10);
+      let holidayOrderLimits: { first: number; last: number } | null = null;
+      if (holidayOrderBranch) {
+        if (orderMonthDay === "12-24" || orderMonthDay === "12-31") {
+          holidayOrderLimits = { first: 9, last: 18 };
+        } else if (orderMonthDay === "12-25" || orderMonthDay === "01-01") {
+          holidayOrderLimits = { first: 10, last: 16 };
+        }
+      }
+      if (holidayOrderLimits) {
+        const requestedHour = Number.parseInt(hora ?? "", 10);
+        if (
+          Number.isNaN(requestedHour) ||
+          requestedHour < holidayOrderLimits.first ||
+          requestedHour > holidayOrderLimits.last
+        ) {
+          throw new ActionError({
+            code: "BAD_REQUEST",
+            message: `Para esta fecha, los pedidos en esta sucursal son de ${holidayOrderLimits.first}:00 a ${holidayOrderLimits.last}:00.`,
+          });
+        }
+      }
+
 
       let parsedProducts;
 
