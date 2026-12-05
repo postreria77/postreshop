@@ -127,6 +127,20 @@ export function DateTimeSelector({
     if (!selectedDate) return null;
 
     const formattedSelectedDate = formatDateToString(selectedDate);
+        const isPostreriaPastryBranch = ["520", "536"].includes(
+      String(selectedSucursalId ?? "").trim(),
+    );
+    if (isPostreriaPastryBranch) {
+      const [, holidayMonth, holidayDay] = formattedSelectedDate.split("-");
+      const holidayDate = `${holidayMonth}-${holidayDay}`;
+      if (holidayDate === "12-24" || holidayDate === "12-31") {
+        return { min: new Time(9), max: new Time(18) };
+      }
+      if (holidayDate === "12-25" || holidayDate === "01-01") {
+        return { min: new Time(10), max: new Time(16) };
+      }
+    }
+
     const [, month, day] = formattedSelectedDate.split("-");
     const mmdd = `${month}-${day}`;
 
