@@ -127,7 +127,7 @@ export function DateTimeSelector({
     if (!selectedDate) return null;
 
     const formattedSelectedDate = formatDateToString(selectedDate);
-        const isPostreriaPastryBranch = ["520", "536"].includes(
+        const isPostreriaPastryBranch = ["109", "536"].includes(
       String(selectedSucursalId ?? "").trim(),
     );
     if (isPostreriaPastryBranch) {
