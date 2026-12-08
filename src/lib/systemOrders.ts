@@ -75,7 +75,10 @@ export async function checkSpecialDate(
     { id: "2", date: "2025-12-31", type: "2" },
     { id: "3", date: "2026-05-09", type: "1" },
     { id: "4", date: "2026-05-10", type: "2" },
-  ];
+  
+    { id: "5", date: "2026-12-23", type: "1" },
+    { id: "6", date: "2026-12-24", type: "2" },
+    ];
 
   const specialDate = specialDates.find((d) => d.date === date);
 
