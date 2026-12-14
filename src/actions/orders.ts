@@ -101,7 +101,7 @@ export const orders = {
           holidayOrderLimits = { first: 13, last: 16 };
         }
       }
-       if (orderMonthDay === "12-24" || orderMonthDay === "12-31") { holidayOrderLimits = { first: 13, last: 17 }; } else if (orderMonthDay === "12-25" || orderMonthDay === "01-01") { holidayOrderLimits = { first: 13, last: 21 }; } } if (!holidayOrderBranch) { if (orderMonthDay === "12-24" || orderMonthDay === "12-31") { holidayOrderLimits = { first: 13, last: 17 }; } else if (orderMonthDay === "12-25" || orderMonthDay === "01-01") { holidayOrderLimits = { first: 13, last: 21 }; } } if (!holidayOrderBranch) { if (orderMonthDay === "12-24" || orderMonthDay === "12-31") { holidayOrderLimits = { first: 13, last: 17 }; } else if (orderMonthDay === "12-25" || orderMonthDay === "01-01") { holidayOrderLimits = { first: 13, last: 21 }; } } if (!holidayOrderBranch) { if (orderMonthDay === "12-24" || orderMonthDay === "12-31") { holidayOrderLimits = { first: 13, last: 17 }; } else if (orderMonthDay === "12-25" || orderMonthDay === "01-01") { holidayOrderLimits = { first: 13, last: 21 }; } } if (holidayOrderLimits) {
+      if (!holidayOrderBranch) { if (orderMonthDay === "12-24" || orderMonthDay === "12-31") { holidayOrderLimits = { first: 13, last: 17 }; } else if (orderMonthDay === "12-25" || orderMonthDay === "01-01") { holidayOrderLimits = { first: 13, last: 21 }; } } if (holidayOrderLimits) {
         const requestedHour = Number.parseInt(hora ?? "", 10);
         if (
           Number.isNaN(requestedHour) ||
