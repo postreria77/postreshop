@@ -96,9 +96,9 @@ export const orders = {
       let holidayOrderLimits: { first: number; last: number } | null = null;
       if (holidayOrderBranch) {
         if (orderMonthDay === "12-24" || orderMonthDay === "12-31") {
-          holidayOrderLimits = { first: 9, last: 18 };
+          holidayOrderLimits = { first: 13, last: 18 };
         } else if (orderMonthDay === "12-25" || orderMonthDay === "01-01") {
-          holidayOrderLimits = { first: 10, last: 16 };
+          holidayOrderLimits = { first: 13, last: 16 };
         }
       }
       if (holidayOrderLimits) {
