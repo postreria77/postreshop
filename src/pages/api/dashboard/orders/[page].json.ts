@@ -1,4 +1,4 @@
-import { db, Orders, Pasteles, count, like, eq, asc, desc, or, and, inArray } from "astro:db";
+import { db, Orders, Pasteles, count, like, eq, asc, desc, or, and, inArray, lt } from "astro:db";
 import type { Params } from "astro";
 import type { Order, OrderProduct } from "db/config";
 
@@ -26,6 +26,8 @@ export async function GET({ params, request }: { params: Params; request: Reques
   const buscar = url.searchParams.get("buscar")?.trim() || "";
   const fechaEntrega = url.searchParams.get("fechaEntrega")?.trim() || "";
   const fechaPedido = url.searchParams.get("fechaPedido")?.trim() || "";
+  const recoleccionAntesDeLaUna =
+    url.searchParams.get("recoleccionAntesDeLaUna") === "diciembre-2026";
 
   const orderBy = sort === "asc" ? asc(Orders.fecha) : desc(Orders.fecha);
 
@@ -33,12 +35,23 @@ export async function GET({ params, request }: { params: Params; request: Reques
   const searchFilter = buscar
     ? isId
       ? eq(Orders.id, parseInt(buscar))
-      : or(like(Orders.nombre, `%${buscar}%`), like(Orders.email, `%${buscar}%`))
+      : or(like(Orders.nombre, "%" + buscar + "%"), like(Orders.email, "%" + buscar + "%"))
     : undefined;
-  const fechaEntregaFilter = fechaEntrega ? like(Orders.fecha, `${fechaEntrega}%`) : undefined;
-  const fechaPedidoFilter = fechaPedido ? like(Orders.creado, `${fechaPedido}%`) : undefined;
+  const fechaEntregaFilter = fechaEntrega ? like(Orders.fecha, fechaEntrega + "%") : undefined;
+  const fechaPedidoFilter = fechaPedido ? like(Orders.creado, fechaPedido + "%") : undefined;
+  const earlyDecemberPickupFilter = recoleccionAntesDeLaUna
+    ? or(
+        ...Array.from({ length: 31 }, (_, index) => {
+          const date = "2026-12-" + String(index + 1).padStart(2, "0");
+          return and(
+            like(Orders.fecha, date + "%"),
+            lt(Orders.fecha, date + "T13:00"),
+          );
+        }),
+      )
+    : undefined;
 
-  const filters = [searchFilter, fechaEntregaFilter, fechaPedidoFilter].filter(Boolean);
+  const filters = [searchFilter, fechaEntregaFilter, fechaPedidoFilter, earlyDecemberPickupFilter].filter(Boolean);
   const whereClause = filters.length === 0 ? undefined : filters.length === 1 ? filters[0] : and(...(filters as any[]));
 
   const orders = await db
