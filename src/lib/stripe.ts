@@ -5,6 +5,10 @@ const secretKey = getSecret("STRIPE_SECRET_KEY")!;
 export const isStripeTest = secretKey?.startsWith("sk_test_") ?? false;
 export const isPatch5Test = isStripeTest && process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "patch-5";
 export const ALEMAN_TEST_PRICE = "price_1UVz6G2N0hejjjHD3eOKpbmb";
+export const ALMOND_TOFFEE_TEST_PRICES = {
+  tradicional: "price_1Qg4ku2N0hejjjHDeX1nriKg",
+  anytime: "price_1QiMyG2N0hejjjHDlVycqmZ8",
+} as const;
 
 export const stripe = new Stripe(secretKey, {
   apiVersion: "2025-01-27.acacia",
@@ -58,7 +62,7 @@ export async function createStripeCheckout(
       metadata: {
         order_id: order_id,
         nombre_receptor: nombre,
-        ...(isPatch5Test ? { test_source: "patch-5-aleman" } : {}),
+        ...(isPatch5Test ? { test_source: "patch-5-test-order" } : {}),
       },
     };
   } else {
@@ -69,12 +73,12 @@ export async function createStripeCheckout(
       metadata: {
         order_id: order_id,
         nombre_receptor: nombre,
-        ...(isPatch5Test ? { test_source: "patch-5-aleman" } : {}),
+        ...(isPatch5Test ? { test_source: "patch-5-test-order" } : {}),
       },
     };
   }
   return stripe.checkout.sessions.create({
-    success_url: `${getSecret("STRIPE_SUCCESS_URL")}/${order_id}`,
+    success_url: getSecret("STRIPE_SUCCESS_URL") + "/" + order_id,
     line_items,
     // discounts,
     mode: "payment",
