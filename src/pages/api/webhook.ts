@@ -209,7 +209,7 @@ export const POST: APIRoute = async ({ request, callAction }) => {
         return new Response("Error updating order", { status: 500 });
       } else if (data) {
         if (!event.livemode) {
-          if (data.sucursalId !== "520" || data.productos.length !== 1 || !["91", "92", "213", "227", "441", "442"].includes(data.productos[0].producto) || !["198", "199"].includes(data.productos[0].presentacion) || data.nombre !== "prueba — no preparar") {
+          if (data.sucursalId !== "43" || data.productos.length !== 1 || !["81", "1142", "1128"].includes(data.productos[0].producto) || !["68", "1069"].includes(data.productos[0].presentacion) || data.nombre !== "prueba — no preparar") {
             return new Response("Invalid test order", { status: 400 });
           }
           data.productos[0].comentarios = "PRUEBA — NO PREPARAR";
