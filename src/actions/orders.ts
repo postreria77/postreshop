@@ -8,7 +8,7 @@ import {
   DisabledDateTimes,
   Pasteles,
 } from "astro:db";
-import { createStripeCheckout, generateDiscountArray, isStripeTest, isPatch5Test, ALEMAN_TEST_PRICE } from "@/lib/stripe";
+import { createStripeCheckout, generateDiscountArray, isStripeTest, isPatch5Test, ALEMAN_TEST_PRICE, ALMOND_TOFFEE_TEST_PRICES } from "@/lib/stripe";
 
 import type { OrderProduct } from "db/config";
 
@@ -97,20 +97,7 @@ export const orders = {
         });
       }
 
-      if (isStripeTest) {
-        if (!isPatch5Test || sucursal !== "520" || parsedProducts.length !== 1 ||
-            parsedProducts[0].id !== "63" || parsedProducts[0].categoria !== "pasteles" ||
-            parsedProducts[0].presentacion !== "anytime" || parsedProducts[0].cantidad !== 1) {
-          throw new ActionError({ code: "BAD_REQUEST", message: "La prueba permite solo un Alemán Anytime para Pastelería Parque (520)." });
-        }
-        const { stripe } = await import("@/lib/stripe");
-        const price = await stripe.prices.retrieve(ALEMAN_TEST_PRICE);
-        if (price.livemode || !price.active || price.currency !== "mxn" || price.type !== "one_time" || price.unit_amount === null) {
-          throw new ActionError({ code: "BAD_REQUEST", message: "El precio de prueba no está disponible." });
-        }
-        parsedProducts = [{ ...parsedProducts[0], id_pasteleria: "91", stripePriceId: ALEMAN_TEST_PRICE,
-          discountedStripePriceId: undefined, precio: price.unit_amount / 100 }];
-      }
+      if (isStripeTest) { const testProduct = parsedProducts[0]; const isSinglePatch5TestProduct = isPatch5Test && sucursal === "520" && parsedProducts.length === 1 && testProduct?.categoria === "pasteles" && testProduct.cantidad === 1 && ((testProduct.id === "63" && testProduct.presentacion === "anytime") || (testProduct.id === "81" && (testProduct.presentacion === "tradicional" || testProduct.presentacion === "anytime"))); if (!testProduct || !isSinglePatch5TestProduct) { throw new ActionError({ code: "BAD_REQUEST", message: "La prueba permite solo un Alemán Anytime o Almond Toffee (Tradicional o Anytime) para Pastelería Parque (520)." }); } const testPriceId = testProduct.id === "63" ? ALEMAN_TEST_PRICE : ALMOND_TOFFEE_TEST_PRICES[testProduct.presentacion as "tradicional" | "anytime"]; const { stripe } = await import("@/lib/stripe"); const price = await stripe.prices.retrieve(testPriceId); if (price.livemode || !price.active || price.currency !== "mxn" || price.type !== "one_time" || price.unit_amount === null) { throw new ActionError({ code: "BAD_REQUEST", message: "El precio de prueba no está disponible." }); } const pasteleriaProductId = testProduct.id === "63" ? "91" : "92"; parsedProducts = [{ ...testProduct, id_pasteleria: pasteleriaProductId, stripePriceId: testPriceId, discountedStripePriceId: undefined, precio: price.unit_amount / 100 }]; }
 
       const { available, message } = checkRoscaAvailability(
         parsedProducts,
