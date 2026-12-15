@@ -158,7 +158,7 @@ export const POST: APIRoute = async ({ request, callAction }) => {
   switch (event.type) {
     case "payment_intent.succeeded":
       const paymentIntent = event.data.object;
-      if (!event.livemode && paymentIntent.metadata.test_source !== "patch-5-aleman") {
+      if (!event.livemode && !["patch-5-aleman", "patch-5-test-order"].includes(paymentIntent.metadata.test_source ?? "")) {
         return new Response("Unrelated test event ignored", { status: 200 });
       }
 
@@ -209,7 +209,7 @@ export const POST: APIRoute = async ({ request, callAction }) => {
         return new Response("Error updating order", { status: 500 });
       } else if (data) {
         if (!event.livemode) {
-          if (data.sucursalId !== "520" || data.productos.length !== 1 || data.productos[0].producto !== "91" || data.productos[0].presentacion !== "199" || data.nombre !== "prueba — no preparar") {
+          if (data.sucursalId !== "520" || data.productos.length !== 1 || !["91", "92", "213", "227", "441", "442"].includes(data.productos[0].producto) || !["198", "199"].includes(data.productos[0].presentacion) || data.nombre !== "prueba — no preparar") {
             return new Response("Invalid test order", { status: 400 });
           }
           data.productos[0].comentarios = "PRUEBA — NO PREPARAR";
