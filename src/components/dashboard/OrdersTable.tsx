@@ -46,6 +46,17 @@ export default function OrdersTable() {
   }, [currentPage, buscar, fechaEntrega, fechaPedido, sort]);
 
   const hasFilters = buscar || fechaEntrega || fechaPedido;
+  const hasDateFilter = fechaEntrega || fechaPedido;
+
+  const downloadOrders = () => {
+    if (!hasDateFilter) return;
+
+    const params = new URLSearchParams();
+    if (buscar) params.set("buscar", buscar);
+    if (fechaEntrega) params.set("fechaEntrega", fechaEntrega);
+    if (fechaPedido) params.set("fechaPedido", fechaPedido);
+    window.location.href = `/api/dashboard/orders/export.csv?${params.toString()}`;
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -80,6 +91,14 @@ export default function OrdersTable() {
           className="rounded-md border border-light/20 px-3 py-1.5 text-xs text-light/60 hover:text-white"
         >
           Fecha entrega: {sort === "desc" ? "↓ Más reciente" : "↑ Más antigua"}
+        </button>
+        <button
+          onClick={downloadOrders}
+          disabled={!hasDateFilter}
+          title={!hasDateFilter ? "Elige una fecha para descargar pedidos" : undefined}
+          className="rounded-md bg-brand px-3 py-1.5 text-xs text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Descargar pedidos
         </button>
         {hasFilters && (
           <button
