@@ -41,6 +41,7 @@ export async function GET({ request, locals }: APIContext) {
   const buscar = url.searchParams.get("buscar")?.trim() || "";
   const fechaEntrega = url.searchParams.get("fechaEntrega")?.trim() || "";
   const fechaPedido = url.searchParams.get("fechaPedido")?.trim() || "";
+  const estado = url.searchParams.get("estado")?.trim() || "";
 
   if (!fechaEntrega && !fechaPedido) {
     return new Response("Selecciona una fecha para descargar pedidos", { status: 400 });
@@ -57,7 +58,12 @@ export async function GET({ request, locals }: APIContext) {
     : undefined;
   const fechaEntregaFilter = fechaEntrega ? like(Orders.fecha, `${fechaEntrega}%`) : undefined;
   const fechaPedidoFilter = fechaPedido ? like(Orders.creado, `${fechaPedido}%`) : undefined;
-  const filters = [searchFilter, fechaEntregaFilter, fechaPedidoFilter].filter(Boolean);
+  const estadoFilter = estado === "Errores"
+    ? like(Orders.estado, "Error%")
+    : estado
+      ? eq(Orders.estado, estado)
+      : undefined;
+  const filters = [searchFilter, fechaEntregaFilter, fechaPedidoFilter, estadoFilter].filter(Boolean);
   const whereClause = filters.length === 1 ? filters[0] : and(...(filters as any[]));
 
   const orders = await db
@@ -106,7 +112,13 @@ export async function GET({ request, locals }: APIContext) {
   });
 
   const csv = [headers.map(escapeCSV).join(","), ...rows.map((row) => row.join(","))].join("\r\n");
-  const filename = ["pedidos", fechaEntrega && `entrega-${fechaEntrega}`, fechaPedido && `creado-${fechaPedido}`]
+  const estadoFilename = estado === "Errores" ? "errores" : estado.toLowerCase();
+  const filename = [
+    "pedidos",
+    fechaEntrega && `entrega-${fechaEntrega}`,
+    fechaPedido && `creado-${fechaPedido}`,
+    estado && `estado-${estadoFilename}`,
+  ]
     .filter(Boolean)
     .join("-");
 

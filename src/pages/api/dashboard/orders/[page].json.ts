@@ -26,6 +26,7 @@ export async function GET({ params, request }: { params: Params; request: Reques
   const buscar = url.searchParams.get("buscar")?.trim() || "";
   const fechaEntrega = url.searchParams.get("fechaEntrega")?.trim() || "";
   const fechaPedido = url.searchParams.get("fechaPedido")?.trim() || "";
+  const estado = url.searchParams.get("estado")?.trim() || "";
 
   const orderBy = sort === "asc" ? asc(Orders.fecha) : desc(Orders.fecha);
 
@@ -37,8 +38,13 @@ export async function GET({ params, request }: { params: Params; request: Reques
     : undefined;
   const fechaEntregaFilter = fechaEntrega ? like(Orders.fecha, `${fechaEntrega}%`) : undefined;
   const fechaPedidoFilter = fechaPedido ? like(Orders.creado, `${fechaPedido}%`) : undefined;
+  const estadoFilter = estado === "Errores"
+    ? like(Orders.estado, "Error%")
+    : estado
+      ? eq(Orders.estado, estado)
+      : undefined;
 
-  const filters = [searchFilter, fechaEntregaFilter, fechaPedidoFilter].filter(Boolean);
+  const filters = [searchFilter, fechaEntregaFilter, fechaPedidoFilter, estadoFilter].filter(Boolean);
   const whereClause = filters.length === 0 ? undefined : filters.length === 1 ? filters[0] : and(...(filters as any[]));
 
   const orders = await db

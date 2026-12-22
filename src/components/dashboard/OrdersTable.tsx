@@ -22,6 +22,7 @@ export default function OrdersTable() {
   const [buscar, setBuscar] = useState("");
   const [fechaEntrega, setFechaEntrega] = useState("");
   const [fechaPedido, setFechaPedido] = useState("");
+  const [estado, setEstado] = useState("");
 
   const fetchOrders = async () => {
     setLoading(true);
@@ -29,6 +30,7 @@ export default function OrdersTable() {
     if (buscar) params.set("buscar", buscar);
     if (fechaEntrega) params.set("fechaEntrega", fechaEntrega);
     if (fechaPedido) params.set("fechaPedido", fechaPedido);
+    if (estado) params.set("estado", estado);
     params.set("sort", sort);
     const response = await fetch(`/api/dashboard/orders/${currentPage}.json?${params.toString()}`);
     const data = await response.json();
@@ -39,13 +41,13 @@ export default function OrdersTable() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [buscar, fechaEntrega, fechaPedido, sort]);
+  }, [buscar, fechaEntrega, fechaPedido, estado, sort]);
 
   useEffect(() => {
     fetchOrders();
-  }, [currentPage, buscar, fechaEntrega, fechaPedido, sort]);
+  }, [currentPage, buscar, fechaEntrega, fechaPedido, estado, sort]);
 
-  const hasFilters = buscar || fechaEntrega || fechaPedido;
+  const hasFilters = buscar || fechaEntrega || fechaPedido || estado;
   const hasDateFilter = fechaEntrega || fechaPedido;
 
   const downloadOrders = () => {
@@ -55,6 +57,7 @@ export default function OrdersTable() {
     if (buscar) params.set("buscar", buscar);
     if (fechaEntrega) params.set("fechaEntrega", fechaEntrega);
     if (fechaPedido) params.set("fechaPedido", fechaPedido);
+    if (estado) params.set("estado", estado);
     window.location.href = `/api/dashboard/orders/export.csv?${params.toString()}`;
   };
 
@@ -68,6 +71,19 @@ export default function OrdersTable() {
           onChange={(e) => setBuscar(e.target.value)}
           className="w-64 rounded-md border border-light/20 bg-transparent px-3 py-1.5 text-xs text-white placeholder-light/40 focus:outline-none focus:border-brand"
         />
+        <label className="flex items-center gap-1.5 text-xs text-light/50">
+          Estado:
+          <select
+            value={estado}
+            onChange={(event) => setEstado(event.target.value)}
+            className="rounded-md border border-light/20 bg-dark px-3 py-1.5 text-xs text-white focus:outline-none focus:border-brand"
+          >
+            <option value="">Todos</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Pagado">Pagado</option>
+            <option value="Errores">Errores (sistema, Stripe u otros)</option>
+          </select>
+        </label>
         <div className="flex items-center gap-1.5">
           <label className="text-xs text-light/50">Entrega:</label>
           <input
@@ -102,7 +118,7 @@ export default function OrdersTable() {
         </button>
         {hasFilters && (
           <button
-            onClick={() => { setBuscar(""); setFechaEntrega(""); setFechaPedido(""); }}
+            onClick={() => { setBuscar(""); setFechaEntrega(""); setFechaPedido(""); setEstado(""); }}
             className="rounded-md border border-light/20 px-3 py-1.5 text-xs text-light/60 hover:text-white"
           >
             Limpiar
