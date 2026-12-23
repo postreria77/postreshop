@@ -231,9 +231,18 @@ export async function blockProductsForDate(
     .limit(1);
 
   if (existingEntry[0]) {
+    const mergedProducts = [...new Set([
+      ...readBlockedValues(existingEntry[0].productos),
+      ...productIds,
+    ])];
+    const updated = await db
+      .update(DisabledDateTimes)
+      .set({ productos: mergedProducts })
+      .where(eq(DisabledDateTimes.id, `${date}-productos`))
+      .returning();
     return {
-      disabledDate: existingEntry[0],
-      message: `Ya existe un bloqueo de productos para la fecha ${date}.`,
+      disabledDate: updated[0],
+      message: `Se agregaron los productos al bloqueo de la fecha ${date}.`,
     };
   }
 
@@ -266,9 +275,18 @@ export async function blockProductsForSucursalesAndDate(
     .limit(1);
 
   if (existingEntry[0]) {
+    const mergedProducts = [...new Set([
+      ...readBlockedValues(existingEntry[0].productos),
+      ...productIds,
+    ])];
+    const updated = await db
+      .update(DisabledDateTimes)
+      .set({ productos: mergedProducts })
+      .where(eq(DisabledDateTimes.id, `${date}-sucursales-productos`))
+      .returning();
     return {
-      disabledDate: existingEntry[0],
-      message: `Ya existe un bloqueo de productos para sucursales específicas en la fecha ${date}.`,
+      disabledDate: updated[0],
+      message: `Se agregaron los productos al bloqueo existente para la fecha ${date}.`,
     };
   }
 
@@ -287,4 +305,17 @@ export async function blockProductsForSucursalesAndDate(
     disabledDate: disabledDate[0],
     message: `Los productos fueron bloqueados correctamente para las sucursales especificadas en la fecha ${date}.`,
   };
+}
+
+function readBlockedValues(value: unknown): string[] {
+  if (Array.isArray(value)) return value.filter((item): item is string => typeof item === "string");
+  if (typeof value === "string") {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
 }

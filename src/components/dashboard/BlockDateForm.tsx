@@ -48,6 +48,7 @@ export default function BlockDateForm({
       setBlockType("day");
       setSelectedSucursales([]);
       setSelectedProducts([]);
+      window.location.reload();
     }
   }, [data?.message, error]);
 
