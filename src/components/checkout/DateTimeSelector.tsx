@@ -3,6 +3,7 @@ import { DatePicker, TimeInput } from "@heroui/react";
 import { today, getLocalTimeZone, Time } from "@internationalized/date";
 import type { DisabledDateTime } from "db/config";
 import FormInputError from "@/components/checkout/FormInputError";
+import { getOrderingNotOpenYet } from "@/lib/orderingHours";
 
 type DateTimeSelectorProps = {
   disabledDates: DisabledDateTime[];
@@ -214,6 +215,17 @@ export function DateTimeSelector({
     setTime(newTime);
     onTimeChange?.(newTime);
   };
+  const notOpenUntil = (() => {
+    const mty = new Date(
+      new Date().toLocaleString("en-US", { timeZone: "America/Monterrey" }),
+    );
+    return getOrderingNotOpenYet(
+      selectedSucursalId,
+      mty.getDay(),
+      mty.getHours(),
+      mty.getMinutes(),
+    );
+  })();
   // 🔔 Calcular ventana de horarios según la fecha seleccionada
   const SUCURSALES_CIERRE9 = ["50", "109", "520", "536"];
   const specialTimeWindow = getSpecialTimeWindow(date);
@@ -260,6 +272,12 @@ export function DateTimeSelector({
           validate={validateTime}
         />
       </div>
+      {notOpenUntil && (
+        <p className="col-span-2 text-sm text-amber-700" role="status">
+          Los pedidos en esta sucursal abren a las {notOpenUntil}. Puedes armar
+          tu pedido, pero no podrás pagarlo hasta esa hora.
+        </p>
+      )}
     </div>
   );
 }

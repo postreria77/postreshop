@@ -1,3 +1,4 @@
+import { getOrderingNotOpenYet } from "@/lib/orderingHours";
 import { ActionError, defineAction } from "astro:actions";
 import { z } from "astro:schema";
 import {
@@ -202,12 +203,26 @@ export const orders = {
       );
 
       const currentHour = mexicoTime.getHours();
+      const currentMinute = mexicoTime.getMinutes();
 
       // fecha México en formato YYYY-MM-DD
       const year = mexicoTime.getFullYear();
       const month = String(mexicoTime.getMonth() + 1).padStart(2, "0");
       const day = String(mexicoTime.getDate()).padStart(2, "0");
       const todayString = `${year}-${month}-${day}`;
+
+      const notOpenUntil = getOrderingNotOpenYet(
+        String(sucursal).trim(),
+        mexicoTime.getDay(),
+        currentHour,
+        currentMinute,
+      );
+      if (notOpenUntil) {
+        throw new ActionError({
+          code: "BAD_REQUEST",
+          message: `Los pedidos en esta sucursal abren a las ${notOpenUntil}.`,
+        });
+      }
 
       const isToday = fecha?.slice(0, 10) === todayString;
 
