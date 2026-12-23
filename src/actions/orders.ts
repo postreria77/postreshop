@@ -19,8 +19,6 @@ import {
   checkBlockedProductsForSucursal,
   checkGiftOnPasteleria,
   checkSaltilloOnSaturday,
-  SUCURSALES_SALTILLO,
-  SUCURSALES_CIERRE9,
 } from "@/lib/orderConditions";
 import { checkRoscaAvailability } from "@/lib/specialOrderConditions";
 import {
@@ -198,70 +196,46 @@ export const orders = {
       // ---------------------------------------------------------
 
       // ---------------------------------------------------------
-      // 🕒 REGLA GLOBAL: Sin pedidos después de las 10:00 PM para hoy o mañana
-      // ---------------------------------------------------------
-      {
-        const now = new Date();
-        const mexicoDate = new Date(
-          now.toLocaleString("en-US", { timeZone: "America/Monterrey" }),
-        );
-        const currentHour = mexicoDate.getHours();
-
-        if (currentHour >= 22) {
-          const year = mexicoDate.getFullYear();
-          const month = String(mexicoDate.getMonth() + 1).padStart(2, "0");
-          const day = String(mexicoDate.getDate()).padStart(2, "0");
-          const todayString = `${year}-${month}-${day}`;
-
-          const tomorrowDate = new Date(mexicoDate);
-          tomorrowDate.setDate(tomorrowDate.getDate() + 1);
-          const tYear = tomorrowDate.getFullYear();
-          const tMonth = String(tomorrowDate.getMonth() + 1).padStart(2, "0");
-          const tDay = String(tomorrowDate.getDate()).padStart(2, "0");
-          const tomorrowString = `${tYear}-${tMonth}-${tDay}`;
-
-          if (fecha === todayString || fecha === tomorrowString) {
-            throw new ActionError({
-              code: "BAD_REQUEST",
-              message:
-                "El horario de pedidos finaliza a las 10:00 p.m. No es posible realizar pedidos para hoy o el día de mañana.",
-            });
-          }
-        }
-      }
-      // ---------------------------------------------------------
-
-      // ---------------------------------------------------------
-      // 🕒 REGLA SUCURSALES QUE CIERRAN: Límite 9:00 PM (21:00)
-      // IDs: 50 (Carranza), 109 (Parque Centro), 520 (Parque Centro P.), 536 (Herradura)
-      // ---------------------------------------------------------
       const now = new Date();
-
-      // hora México (segura)
       const mexicoTime = new Date(
         now.toLocaleString("en-US", { timeZone: "America/Monterrey" }),
       );
-
       const currentHour = mexicoTime.getHours();
-
-      // fecha México en formato YYYY-MM-DD
+      const currentMinute = mexicoTime.getMinutes();
       const year = mexicoTime.getFullYear();
       const month = String(mexicoTime.getMonth() + 1).padStart(2, "0");
       const day = String(mexicoTime.getDate()).padStart(2, "0");
       const todayString = `${year}-${month}-${day}`;
+      const tomorrow = new Date(mexicoTime);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const tomorrowString = [
+        tomorrow.getFullYear(),
+        String(tomorrow.getMonth() + 1).padStart(2, "0"),
+        String(tomorrow.getDate()).padStart(2, "0"),
+      ].join("-");
+      const requestedDate = fecha?.slice(0, 10);
+      const isWithinOrderWindow =
+        requestedDate === todayString || requestedDate === tomorrowString;
+      const sucursalId = String(sucursal).trim();
+      const cutoff =
+        sucursalId === "49"
+          ? { hour: 20, minute: 0, label: "8:00 p.m." }
+          : ["536", "520"].includes(sucursalId)
+            ? mexicoTime.getDay() === 0
+              ? { hour: 18, minute: 0, label: "6:00 p.m." }
+              : { hour: 20, minute: 30, label: "8:30 p.m." }
+            : { hour: 21, minute: 30, label: "9:30 p.m." };
 
-      const isToday = fecha?.slice(0, 10) === todayString;
-
-      if (SUCURSALES_CIERRE9.includes(String(sucursal).trim())) {
-        if (isToday && currentHour >= 21) {
-          throw new ActionError({
-            code: "BAD_REQUEST",
-            message: "En esta sucursal los pedidos finalizan a las 9:00 p.m.",
-          });
-        }
+      if (
+        isWithinOrderWindow &&
+        (currentHour > cutoff.hour ||
+          (currentHour === cutoff.hour && currentMinute >= cutoff.minute))
+      ) {
+        throw new ActionError({
+          code: "BAD_REQUEST",
+          message: `El horario de pedidos en esta sucursal finaliza a las ${cutoff.label}.`,
+        });
       }
-
-      // ---------------------------------------------------------
 
       // Check if any products are blocked for the selected date and sucursal
 

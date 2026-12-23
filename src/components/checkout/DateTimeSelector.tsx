@@ -57,7 +57,6 @@ export function DateTimeSelector({
     const isSunday = todayDow === 0;
     const isSaturday = todayDow === 6;
 
-    const SALTILLO = ["50", "109", "520", "536"];
     const after = (h: number, m = 0) =>
       currentHour > h || (currentHour === h && currentMinute >= m);
 
@@ -68,38 +67,35 @@ export function DateTimeSelector({
         extraDays = after(20) ? 2 : 1;
         break;
 
-      case "536": // Herradura — 8pm, Dom 6pm, Sáb→no Dom
-        if (isSaturday) {
-          extraDays = 2; // salta domingo
-        } else if (isSunday) {
+      case "536": // Herradura — 8:30pm, Dom 6pm
+        if (isSunday) {
           extraDays = after(18) ? 2 : 1;
         } else {
-          extraDays = after(20) ? 2 : 1;
+          extraDays = after(20, 30) ? 2 : 1;
         }
         break;
 
-      case "520": // Pastelería Saltillo — 8pm, Dom 6pm, Sáb→no Dom
+      case "520": // Pastelería Saltillo — 8:30pm, Dom 6pm
         if (isSaturday) {
           extraDays = 2;
         } else if (isSunday) {
           extraDays = after(18) ? 2 : 1;
         } else {
-          extraDays = after(20) ? 2 : 1;
+          extraDays = after(20, 30) ? 2 : 1;
         }
         break;
 
-      case "109": // Parque Centro — 7:30pm, Sáb→no Dom
+      case "109": // Parque Centro — 9:30pm, Sáb→no Dom
         if (isSaturday) {
           extraDays = 2;
         } else {
-          extraDays = after(19, 30) ? 2 : 1;
+          extraDays = after(21, 30) ? 2 : 1;
         }
         break;
 
       default:
-        // Carranza (50) y resto: 9:30pm
-        // Saltillo: sábado → mínimo lunes (salta domingo)
-        if (selectedSucursalId && SALTILLO.includes(selectedSucursalId) && isSaturday) {
+        // Carranza (50) y resto: 9:30pm. Parque Centro y Carranza saltan domingo si se pide en sábado.
+        if (["50", "109"].includes(selectedSucursalId) && isSaturday) {
           extraDays = 2;
         } else {
           extraDays = after(21, 30) ? 2 : 1;

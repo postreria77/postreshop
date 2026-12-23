@@ -354,7 +354,7 @@ export const checkGiftOnPasteleria = async (
 };
 
 /**
- * This function checks if an order is being placed on a Saturday to be picked up on the day after (Sunday) at a Saltillo Sucursal.
+ * Parque Centro, Carranza, and Pastelería Saltillo skip Sunday for orders placed on Saturday.
  * @param date
  * @param sucursalId
  */
@@ -362,12 +362,16 @@ export function checkSaltilloOnSaturday(
   fecha: string,
   sucursal: string,
 ): boolean {
-  const isSaltillo = SUCURSALES_SALTILLO.includes(sucursal);
+  const skipSundayBranches = ["50", "109", "520"];
+  const isSaltillo = skipSundayBranches.includes(sucursal);
 
   if (!isSaltillo) return true;
 
-  const today = new Date();
-  const isSaturday = today.getDay() === 6;
+  const weekday = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Monterrey",
+    weekday: "short",
+  }).format(new Date());
+  const isSaturday = weekday === "Sat";
 
   if (!isSaturday) return true;
 
