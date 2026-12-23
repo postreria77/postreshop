@@ -40,6 +40,6 @@ const blockedDates = await db.select().from(DisabledDateTimes);
 >
   <div class="space-y-8">
     <BlockDateForm sucursales={sucursales} pasteles={pasteles} client:load />
-    <BlockedDatesList blockedDates={blockedDates} client:load />
+    <BlockedDatesList blockedDates={blockedDates} pasteles={pasteles} client:load />
   </div>
 </DashboardLayout>

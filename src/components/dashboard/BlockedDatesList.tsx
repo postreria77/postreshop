@@ -4,13 +4,16 @@ import { actions, isInputError } from "astro:actions";
 import { useActionState } from "react";
 import { experimental_withState as withState } from "@astrojs/react/actions";
 import { useState } from "react";
+import type { Pastel } from "db/config";
 
 type BlockedDatesListProps = {
   blockedDates: DisabledDateTime[];
+  pasteles: Pastel[];
 };
 
 export default function BlockedDatesList({
   blockedDates,
+  pasteles,
 }: BlockedDatesListProps) {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [{ data, error }, deleteAction] = useActionState(
@@ -111,6 +114,15 @@ export default function BlockedDatesList({
     };
   };
 
+  const getProductLabel = (priceId: string) => {
+    for (const pastel of pasteles) {
+      if (pastel.precio === priceId) return `${pastel.nombre} (Tradicional)`;
+      if (pastel.precioAnytime === priceId) return `${pastel.nombre} (Anytime)`;
+      if (pastel.precioGift === priceId) return `${pastel.nombre} (Gift)`;
+    }
+    return "Producto ya no disponible";
+  };
+
   // Group by date
   const groupedByDate = blockedDates.reduce(
     (acc, blockedDate) => {
@@ -180,7 +192,9 @@ export default function BlockedDatesList({
                               {format.details.productos && (
                                 <p>
                                   <strong>Productos:</strong>{" "}
-                                  {format.details.productos.join(", ")}
+                                  {format.details.productos
+                                    .map(getProductLabel)
+                                    .join(", ")}
                                 </p>
                               )}
                             </div>
