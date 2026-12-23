@@ -58,7 +58,7 @@ export default function OrdersTable() {
     if (fechaEntrega) params.set("fechaEntrega", fechaEntrega);
     if (fechaPedido) params.set("fechaPedido", fechaPedido);
     if (estado) params.set("estado", estado);
-    window.location.href = `/api/dashboard/orders/export.csv?${params.toString()}`;
+    window.location.href = `/api/dashboard/orders/export.xlsx?${params.toString()}`;
   };
 
   return (
