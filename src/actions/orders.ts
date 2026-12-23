@@ -1,3 +1,4 @@
+import { getOrderingNotOpenYet } from "@/lib/orderingHours";
 import { ActionError, defineAction } from "astro:actions";
 import { z } from "astro:schema";
 import {
@@ -225,6 +226,19 @@ export const orders = {
               ? { hour: 18, minute: 0, label: "6:00 p.m." }
               : { hour: 20, minute: 30, label: "8:30 p.m." }
             : { hour: 21, minute: 30, label: "9:30 p.m." };
+
+      const notOpenUntil = getOrderingNotOpenYet(
+        sucursalId,
+        mexicoTime.getDay(),
+        currentHour,
+        currentMinute,
+      );
+      if (notOpenUntil) {
+        throw new ActionError({
+          code: "BAD_REQUEST",
+          message: `Los pedidos en esta sucursal abren a las ${notOpenUntil}.`,
+        });
+      }
 
       if (
         isWithinOrderWindow &&
