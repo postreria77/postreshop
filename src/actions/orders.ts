@@ -1,4 +1,4 @@
-import { getOrderingNotOpenYet } from "@/lib/orderingHours";
+import { getOrderingCutoff, getOrderingNotOpenYet } from "@/lib/orderingHours";
 import { ActionError, defineAction } from "astro:actions";
 import { z } from "astro:schema";
 import {
@@ -218,14 +218,7 @@ export const orders = {
       const isWithinOrderWindow =
         requestedDate === todayString || requestedDate === tomorrowString;
       const sucursalId = String(sucursal).trim();
-      const cutoff =
-        sucursalId === "49"
-          ? { hour: 20, minute: 0, label: "8:00 p.m." }
-          : ["536", "520"].includes(sucursalId)
-            ? mexicoTime.getDay() === 0
-              ? { hour: 18, minute: 0, label: "6:00 p.m." }
-              : { hour: 20, minute: 30, label: "8:30 p.m." }
-            : { hour: 21, minute: 30, label: "9:30 p.m." };
+      const cutoff = getOrderingCutoff(sucursalId, mexicoTime.getDay());
 
       const notOpenUntil = getOrderingNotOpenYet(
         sucursalId,

@@ -3,7 +3,7 @@ import { DatePicker, TimeInput } from "@heroui/react";
 import { today, getLocalTimeZone, Time } from "@internationalized/date";
 import type { DisabledDateTime } from "db/config";
 import FormInputError from "@/components/checkout/FormInputError";
-import { getOrderingNotOpenYet } from "@/lib/orderingHours";
+import { getOrderingCutoff, getOrderingNotOpenYet } from "@/lib/orderingHours";
 
 type DateTimeSelectorProps = {
   disabledDates: DisabledDateTime[];
@@ -55,7 +55,6 @@ export function DateTimeSelector({
     const [year, month, day] = monterreyDate.split("-").map(Number);
     const monterreyDateObj = new Date(year, month - 1, day);
     const todayDow = monterreyDateObj.getDay(); // 0=Dom, 6=Sáb
-    const isSunday = todayDow === 0;
     const isSaturday = todayDow === 6;
 
     const after = (h: number, m = 0) =>
@@ -63,45 +62,14 @@ export function DateTimeSelector({
 
     let extraDays = 1;
 
-    switch (selectedSucursalId) {
-      case "49": // Paseo La Fe — cierra 8pm todos los días
-        extraDays = after(20) ? 2 : 1;
-        break;
-
-      case "536": // Herradura — 8:30pm, Dom 6pm
-        if (isSunday) {
-          extraDays = after(18) ? 2 : 1;
-        } else {
-          extraDays = after(20, 30) ? 2 : 1;
-        }
-        break;
-
-      case "520": // Pastelería Saltillo — 8:30pm, Dom 6pm
-        if (isSaturday) {
-          extraDays = 2;
-        } else if (isSunday) {
-          extraDays = after(18) ? 2 : 1;
-        } else {
-          extraDays = after(20, 30) ? 2 : 1;
-        }
-        break;
-
-      case "109": // Parque Centro — 9:30pm, Sáb→no Dom
-        if (isSaturday) {
-          extraDays = 2;
-        } else {
-          extraDays = after(21, 30) ? 2 : 1;
-        }
-        break;
-
-      default:
-        // Carranza (50) y resto: 9:30pm. Parque Centro y Carranza saltan domingo si se pide en sábado.
-        if (["50", "109"].includes(selectedSucursalId) && isSaturday) {
-          extraDays = 2;
-        } else {
-          extraDays = after(21, 30) ? 2 : 1;
-        }
-        break;
+    // Cierre de pedidos: 8:00 p.m. (pastelerías 536/520: domingo 6:00 p.m.).
+    // Carranza (50), Parque Centro (109) y Pastelería Parque Centro (520)
+    // no reciben pedidos hechos en sábado para el domingo.
+    const cutoff = getOrderingCutoff(selectedSucursalId, todayDow);
+    if (["50", "109", "520"].includes(selectedSucursalId ?? "") && isSaturday) {
+      extraDays = 2;
+    } else {
+      extraDays = after(cutoff.hour, cutoff.minute) ? 2 : 1;
     }
 
     return today(getLocalTimeZone()).add({ days: extraDays });
