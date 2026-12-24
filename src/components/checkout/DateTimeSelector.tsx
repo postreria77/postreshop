@@ -63,10 +63,10 @@ export function DateTimeSelector({
     let extraDays = 1;
 
     // Cierre de pedidos: 8:00 p.m. (pastelerías 536/520: domingo 6:00 p.m.).
-    // Carranza (50), Parque Centro (109) y Pastelería Parque Centro (520)
-    // no reciben pedidos hechos en sábado para el domingo.
+    // Carranza (50), Parque Centro (109), Pastelería Parque Centro (520) y
+    // Herradura (536) no reciben pedidos hechos en sábado para el domingo.
     const cutoff = getOrderingCutoff(selectedSucursalId, todayDow);
-    if (["50", "109", "520"].includes(selectedSucursalId ?? "") && isSaturday) {
+    if (["50", "109", "520", "536"].includes(selectedSucursalId ?? "") && isSaturday) {
       extraDays = 2;
     } else {
       extraDays = after(cutoff.hour, cutoff.minute) ? 2 : 1;
