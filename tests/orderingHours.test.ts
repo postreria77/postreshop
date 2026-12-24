@@ -29,3 +29,23 @@ describe("orderingHours", () => {
     expect(getOrderingNotOpenYet("999", 2, 1, 0)).toBeNull();
   });
 });
+
+import { getOrderingCutoff } from "../src/lib/orderingHours";
+
+describe("getOrderingCutoff", () => {
+  it("cierra a las 8:00 p.m. en todas las sucursales", () => {
+    for (const id of ["41", "43", "49", "50", "109", "520", "536", "560"]) {
+      expect(getOrderingCutoff(id, 3)).toEqual({
+        hour: 20,
+        minute: 0,
+        label: "8:00 p.m.",
+      });
+    }
+  });
+
+  it("las pastelerías 536 y 520 cierran a las 6:00 p.m. el domingo", () => {
+    expect(getOrderingCutoff("536", 0).hour).toBe(18);
+    expect(getOrderingCutoff("520", 0).hour).toBe(18);
+    expect(getOrderingCutoff("43", 0).hour).toBe(20);
+  });
+});

@@ -1,4 +1,4 @@
-import { getOrderingNotOpenYet } from "@/lib/orderingHours";
+import { getOrderingCutoff, getOrderingNotOpenYet } from "@/lib/orderingHours";
 import { ActionError, defineAction } from "astro:actions";
 import { z } from "astro:schema";
 import {
@@ -192,7 +192,7 @@ export const orders = {
       // ---------------------------------------------------------
 
       // ---------------------------------------------------------
-      // 🕒 REGLA SUCURSALES QUE CIERRAN: Límite 9:00 PM (21:00)
+      // 🕒 REGLA SUCURSALES QUE CIERRAN: Límite 8:00 PM
       // IDs: 50 (Carranza), 109 (Parque Centro), 520 (Parque Centro P.), 536 (Herradura)
       // ---------------------------------------------------------
       const now = new Date();
@@ -210,6 +210,18 @@ export const orders = {
       const month = String(mexicoTime.getMonth() + 1).padStart(2, "0");
       const day = String(mexicoTime.getDate()).padStart(2, "0");
       const todayString = `${year}-${month}-${day}`;
+      const tomorrow = new Date(mexicoTime);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const tomorrowString = [
+        tomorrow.getFullYear(),
+        String(tomorrow.getMonth() + 1).padStart(2, "0"),
+        String(tomorrow.getDate()).padStart(2, "0"),
+      ].join("-");
+      const requestedDate = fecha?.slice(0, 10);
+      const isWithinOrderWindow =
+        requestedDate === todayString || requestedDate === tomorrowString;
+      const sucursalId = String(sucursal).trim();
+      const cutoff = getOrderingCutoff(sucursalId, mexicoTime.getDay());
 
       const notOpenUntil = getOrderingNotOpenYet(
         String(sucursal).trim(),
@@ -224,15 +236,15 @@ export const orders = {
         });
       }
 
-      const isToday = fecha?.slice(0, 10) === todayString;
-
-      if (SUCURSALES_CIERRE9.includes(String(sucursal).trim())) {
-        if (isToday && currentHour >= 21) {
-          throw new ActionError({
-            code: "BAD_REQUEST",
-            message: "En esta sucursal los pedidos finalizan a las 9:00 p.m.",
-          });
-        }
+      if (
+        isWithinOrderWindow &&
+        (currentHour > cutoff.hour ||
+          (currentHour === cutoff.hour && currentMinute >= cutoff.minute))
+      ) {
+        throw new ActionError({
+          code: "BAD_REQUEST",
+          message: `El horario de pedidos en esta sucursal finaliza a las ${cutoff.label}.`,
+        });
       }
 
       // ---------------------------------------------------------

@@ -68,3 +68,16 @@ export function getOrderingNotOpenYet(
     hour < start.hour || (hour === start.hour && minute < start.minute);
   return notYet ? formatHm(start) : null;
 }
+
+// Hora límite para pedir en línea (para hoy o mañana). 8:00 p.m. en todas las
+// sucursales; las pastelerías 536 y 520 cierran a las 6:00 p.m. los domingos.
+export function getOrderingCutoff(
+  sucursalId: string | undefined,
+  dayOfWeek: number,
+): { hour: number; minute: number; label: string } {
+  const id = sucursalId?.trim();
+  if (dayOfWeek === 0 && (id === "536" || id === "520")) {
+    return { hour: 18, minute: 0, label: "6:00 p.m." };
+  }
+  return { hour: 20, minute: 0, label: "8:00 p.m." };
+}
