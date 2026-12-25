@@ -87,17 +87,16 @@ export const orders = {
       const { productos, tel, email, nombre, apellido, sucursal, fecha, hora } =
         input;
       
-      const holidayOrderBranch = ["109", "536"].includes(
-        String(sucursal ?? "").trim(),
-      );
       const orderMonthDay = (fecha ?? "").slice(5, 10);
       let holidayOrderLimits: { first: number; last: number } | null = null;
-      if (orderMonthDay === "12-25" || orderMonthDay === "01-01") {
+      if (orderMonthDay === "12-25") {
         holidayOrderLimits = { first: 15, last: 20 };
-      } else if (orderMonthDay === "12-24" || orderMonthDay === "12-31") {
-        holidayOrderLimits = holidayOrderBranch
-          ? { first: 13, last: 18 }
-          : { first: 13, last: 17 };
+      } else if (
+        orderMonthDay === "12-24" ||
+        orderMonthDay === "12-31" ||
+        orderMonthDay === "01-01"
+      ) {
+        holidayOrderLimits = { first: 13, last: 19 };
       }
       if (holidayOrderLimits) {
         const requestedHour = Number.parseInt(hora ?? "", 10);
