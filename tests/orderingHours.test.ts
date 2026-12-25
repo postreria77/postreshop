@@ -49,3 +49,12 @@ describe("getOrderingCutoff", () => {
     expect(getOrderingCutoff("43", 0).hour).toBe(20);
   });
 });
+
+describe("apertura en días festivos", () => {
+  it("el 25/12 y el 1/1 los pedidos abren a las 3:00 p.m. en todas", () => {
+    expect(getOrderingNotOpenYet("55", 5, 14, 30, "12-25")).toBe("3:00 p.m.");
+    expect(getOrderingNotOpenYet("55", 5, 15, 0, "12-25")).toBeNull();
+    expect(getOrderingNotOpenYet("44", 5, 10, 0, "01-01")).toBe("3:00 p.m.");
+    expect(getOrderingNotOpenYet("55", 5, 9, 0, "12-26")).toBeNull();
+  });
+});

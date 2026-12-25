@@ -188,6 +188,7 @@ export function DateTimeSelector({
       mty.getDay(),
       mty.getHours(),
       mty.getMinutes(),
+      `${String(mty.getMonth() + 1).padStart(2, "0")}-${String(mty.getDate()).padStart(2, "0")}`,
     );
   })();
   // 🔔 Calcular ventana de horarios según la fecha seleccionada

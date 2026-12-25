@@ -30,10 +30,21 @@ export const BRANCH_OPENING: Record<string, BranchOpening> = {
 
 export const ORDERING_DELAY_MINUTES = 20;
 
+// Días festivos en que los pedidos abren a las 3:00 p.m. en todas las sucursales
+// (fecha de hoy en formato "MM-DD").
+export const HOLIDAY_ORDERING_START: Record<string, Hm> = {
+  "12-25": { hour: 15, minute: 0 },
+  "01-01": { hour: 15, minute: 0 },
+};
+
 export function getOrderingStart(
   sucursalId: string | undefined,
   dayOfWeek: number,
+  monthDay?: string,
 ): Hm | null {
+  if (monthDay && HOLIDAY_ORDERING_START[monthDay]) {
+    return HOLIDAY_ORDERING_START[monthDay];
+  }
   const opening = sucursalId ? BRANCH_OPENING[sucursalId.trim()] : undefined;
   if (!opening) return null;
 
@@ -60,8 +71,9 @@ export function getOrderingNotOpenYet(
   dayOfWeek: number,
   hour: number,
   minute: number,
+  monthDay?: string,
 ): string | null {
-  const start = getOrderingStart(sucursalId, dayOfWeek);
+  const start = getOrderingStart(sucursalId, dayOfWeek, monthDay);
   if (!start) return null;
 
   const notYet =
