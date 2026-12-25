@@ -254,6 +254,7 @@ export const orders = {
         mexicoTime.getDay(),
         currentHour,
         currentMinute,
+        `${month}-${day}`,
       );
       if (notOpenUntil) {
         throw new ActionError({
