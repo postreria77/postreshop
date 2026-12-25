@@ -93,14 +93,14 @@ export const orders = {
       );
       const orderMonthDay = (fecha ?? "").slice(5, 10);
       let holidayOrderLimits: { first: number; last: number } | null = null;
-      if (holidayOrderBranch) {
-        if (orderMonthDay === "12-24" || orderMonthDay === "12-31") {
-          holidayOrderLimits = { first: 13, last: 18 };
-        } else if (orderMonthDay === "12-25" || orderMonthDay === "01-01") {
-          holidayOrderLimits = { first: 13, last: 16 };
-        }
+      if (orderMonthDay === "12-25" || orderMonthDay === "01-01") {
+        holidayOrderLimits = { first: 15, last: 20 };
+      } else if (orderMonthDay === "12-24" || orderMonthDay === "12-31") {
+        holidayOrderLimits = holidayOrderBranch
+          ? { first: 13, last: 18 }
+          : { first: 13, last: 17 };
       }
-      if (!holidayOrderBranch) { if (orderMonthDay === "12-24" || orderMonthDay === "12-31") { holidayOrderLimits = { first: 13, last: 17 }; } else if (orderMonthDay === "12-25" || orderMonthDay === "01-01") { holidayOrderLimits = { first: 13, last: 21 }; } } if (holidayOrderLimits) {
+      if (holidayOrderLimits) {
         const requestedHour = Number.parseInt(hora ?? "", 10);
         if (
           Number.isNaN(requestedHour) ||

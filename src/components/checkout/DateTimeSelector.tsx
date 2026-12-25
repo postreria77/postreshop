@@ -92,36 +92,22 @@ export function DateTimeSelector({
     if (!selectedDate) return null;
 
     const formattedSelectedDate = formatDateToString(selectedDate);
-        const isPostreriaPastryBranch = ["109", "536"].includes(
-      String(selectedSucursalId ?? "").trim(),
-    );
-    if (isPostreriaPastryBranch) {
-      const [, holidayMonth, holidayDay] = formattedSelectedDate.split("-");
-      const holidayDate = `${holidayMonth}-${holidayDay}`;
-      if (holidayDate === "12-24" || holidayDate === "12-31") {
-        return { min: new Time(13), max: new Time(18) };
-      }
-      if (holidayDate === "12-25" || holidayDate === "01-01") {
-        return { min: new Time(13), max: new Time(16) };
-      }
-    }
-
     const [, month, day] = formattedSelectedDate.split("-");
     const mmdd = `${month}-${day}`;
 
-    // 24 y 31 de diciembre → 1 pm a 5 pm
+    // 25 de diciembre y 1 de enero → 3 pm a 8 pm (todas las sucursales)
+    if (mmdd === "12-25" || mmdd === "01-01") {
+      return { min: new Time(15), max: new Time(20) };
+    }
+
+    // 24 y 31 de diciembre: Herradura y Parque Centro 1 pm a 6 pm; demás 1 pm a 5 pm
     if (mmdd === "12-24" || mmdd === "12-31") {
-      return { min: new Time(13), max: new Time(17) };
-    }
-
-    // 25 de diciembre → 1 pm a 9 pm
-    if (mmdd === "12-25") {
-      return { min: new Time(13), max: new Time(21) };
-    }
-
-    // 1 de enero → 1 pm a 9 pm
-    if (mmdd === "01-01") {
-      return { min: new Time(13), max: new Time(21) };
+      const isPostreriaPastryBranch = ["109", "536"].includes(
+        String(selectedSucursalId ?? "").trim(),
+      );
+      return isPostreriaPastryBranch
+        ? { min: new Time(13), max: new Time(18) }
+        : { min: new Time(13), max: new Time(17) };
     }
 
     return null;
