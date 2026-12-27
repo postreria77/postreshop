@@ -33,20 +33,20 @@ describe("orderingHours", () => {
 import { getOrderingCutoff } from "../src/lib/orderingHours";
 
 describe("getOrderingCutoff", () => {
-  it("cierra a las 8:00 p.m. en todas las sucursales", () => {
+  it("cierra 30 minutos antes de las 8:00 p.m. en todas las sucursales", () => {
     for (const id of ["41", "43", "49", "50", "109", "520", "536", "560"]) {
       expect(getOrderingCutoff(id, 3)).toEqual({
-        hour: 20,
-        minute: 0,
-        label: "8:00 p.m.",
+        hour: 19,
+        minute: 30,
+        label: "7:30 p.m.",
       });
     }
   });
 
-  it("las pastelerías 536 y 520 cierran a las 6:00 p.m. el domingo", () => {
-    expect(getOrderingCutoff("536", 0).hour).toBe(18);
-    expect(getOrderingCutoff("520", 0).hour).toBe(18);
-    expect(getOrderingCutoff("43", 0).hour).toBe(20);
+  it("las pastelerías 536 y 520 cierran 30 minutos antes de las 6:00 p.m. el domingo", () => {
+    expect(getOrderingCutoff("536", 0)).toMatchObject({ hour: 17, minute: 30 });
+    expect(getOrderingCutoff("520", 0)).toMatchObject({ hour: 17, minute: 30 });
+    expect(getOrderingCutoff("43", 0)).toMatchObject({ hour: 19, minute: 30 });
   });
 });
 
@@ -56,19 +56,19 @@ describe("horario de pedidos en días festivos", () => {
     expect(getOrderingNotOpenYet("55", 4, 8, 30, "12-31")).toBeNull();
     expect(getOrderingNotOpenYet("44", 5, 12, 59, "01-01")).toBe("1:00 p.m.");
     expect(getOrderingNotOpenYet("44", 5, 13, 0, "01-01")).toBeNull();
-    expect(getOrderingCutoff("55", 4, "12-31").label).toBe("7:00 p.m.");
-    expect(getOrderingCutoff("55", 5, "01-01").label).toBe("10:00 p.m.");
+    expect(getOrderingCutoff("55", 4, "12-31").label).toBe("6:30 p.m.");
+    expect(getOrderingCutoff("55", 5, "01-01").label).toBe("9:30 p.m.");
   });
 
   it("las pastelerías 536 y 520 tienen su propio horario", () => {
     expect(getOrderingNotOpenYet("536", 4, 8, 59, "12-31")).toBe("9:00 a.m.");
-    expect(getOrderingCutoff("520", 4, "12-31").label).toBe("7:00 p.m.");
+    expect(getOrderingCutoff("520", 4, "12-31").label).toBe("6:30 p.m.");
     expect(getOrderingNotOpenYet("520", 5, 9, 59, "01-01")).toBe("10:00 a.m.");
-    expect(getOrderingCutoff("536", 5, "01-01").label).toBe("5:00 p.m.");
+    expect(getOrderingCutoff("536", 5, "01-01").label).toBe("4:30 p.m.");
   });
 
   it("otros días no cambian", () => {
     expect(getOrderingNotOpenYet("55", 5, 9, 0, "12-26")).toBeNull();
-    expect(getOrderingCutoff("55", 5, "12-26").label).toBe("8:00 p.m.");
+    expect(getOrderingCutoff("55", 5, "12-26").label).toBe("7:30 p.m.");
   });
 });
