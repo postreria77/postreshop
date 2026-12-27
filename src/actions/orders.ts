@@ -218,7 +218,11 @@ export const orders = {
       const isWithinOrderWindow =
         requestedDate === todayString || requestedDate === tomorrowString;
       const sucursalId = String(sucursal).trim();
-      const cutoff = getOrderingCutoff(sucursalId, mexicoTime.getDay());
+      const cutoff = getOrderingCutoff(
+        sucursalId,
+        mexicoTime.getDay(),
+        `${month}-${day}`,
+      );
 
       const notOpenUntil = getOrderingNotOpenYet(
         sucursalId,
