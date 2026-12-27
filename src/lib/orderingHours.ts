@@ -139,3 +139,27 @@ export function getOrderingCutoff(
   const cutoff = minusMargin(base);
   return { ...cutoff, label: formatHm(cutoff) };
 }
+
+// Estado del horario de pedidos para una sucursal. `now` debe ser una fecha
+// ya expresada en hora de Monterrey (ver getMonterreyNow).
+export function getOrderingStatus(sucursalId: string | undefined, now: Date) {
+  const dayOfWeek = now.getDay();
+  const monthDay = `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const start = getOrderingStart(sucursalId, dayOfWeek, monthDay);
+  const cutoff = getOrderingCutoff(sucursalId, dayOfWeek, monthDay);
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  const beforeOpen = start ? minutes < start.hour * 60 + start.minute : false;
+  const afterClose = minutes >= cutoff.hour * 60 + cutoff.minute;
+  return {
+    isOpen: !beforeOpen && !afterClose,
+    openLabel: start ? formatHm(start) : null,
+    closeLabel: cutoff.label,
+    holiday: Boolean(HOLIDAY_ORDERING_HOURS[monthDay]),
+  };
+}
+
+export function getMonterreyNow(): Date {
+  return new Date(
+    new Date().toLocaleString("en-US", { timeZone: "America/Monterrey" }),
+  );
+}

@@ -72,3 +72,27 @@ describe("horario de pedidos en días festivos", () => {
     expect(getOrderingCutoff("55", 5, "12-26").label).toBe("7:30 p.m.");
   });
 });
+
+import { getOrderingStatus } from "../src/lib/orderingHours";
+
+describe("getOrderingStatus", () => {
+  // 2026-12-30 es miércoles; 2026-12-31 es festivo
+  it("día normal: abierto, antes de abrir y después del cierre", () => {
+    const at = (h: number, m: number) => new Date(2026, 11, 30, h, m);
+    expect(getOrderingStatus("55", at(8, 4)).isOpen).toBe(false);
+    expect(getOrderingStatus("55", at(8, 20)).isOpen).toBe(true);
+    expect(getOrderingStatus("55", at(19, 29)).isOpen).toBe(true);
+    const closed = getOrderingStatus("55", at(19, 30));
+    expect(closed.isOpen).toBe(false);
+    expect(closed.closeLabel).toBe("7:30 p.m.");
+    expect(closed.holiday).toBe(false);
+  });
+
+  it("día festivo usa su horario y lo marca como festivo", () => {
+    const st = getOrderingStatus("536", new Date(2026, 11, 31, 12, 0));
+    expect(st.holiday).toBe(true);
+    expect(st.openLabel).toBe("9:00 a.m.");
+    expect(st.closeLabel).toBe("6:30 p.m.");
+    expect(st.isOpen).toBe(true);
+  });
+});

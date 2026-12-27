@@ -1,12 +1,13 @@
 import { actions, isInputError } from "astro:actions";
 import { navigate } from "astro:transitions/client";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { experimental_withState as withState } from "@astrojs/react/actions";
 
 import CheckoutProductsInput from "@/components/checkout/CheckoutProductsInput";
 import FormInputError from "@/components/checkout/FormInputError";
 import { DateTimeSelector } from "@/components/checkout/DateTimeSelector";
 import type { Sucursal, DisabledDateTime } from "db/config";
+import { getMonterreyNow, getOrderingStatus } from "@/lib/orderingHours";
 
 import { Input, Select, SelectItem, Spinner } from "@heroui/react";
 import {
@@ -35,6 +36,22 @@ export function CheckoutForm({
 
   const [selectedSucursal, setSelectedSucursal] = useState<string>("");
   const [selectedDate, setSelectedDate] = useState<any>(null);
+
+  // Horario de pedidos de la sucursal elegida (se revisa cada 30 segundos)
+  const [now, setNow] = useState<Date>(() => getMonterreyNow());
+  useEffect(() => {
+    const id = setInterval(() => setNow(getMonterreyNow()), 30_000);
+    return () => clearInterval(id);
+  }, []);
+  const status = selectedSucursal
+    ? getOrderingStatus(selectedSucursal, now)
+    : null;
+  const ordersClosed = status ? !status.isOpen : false;
+  const hoursText = status
+    ? status.openLabel
+      ? `${status.openLabel} a ${status.closeLabel}`
+      : `hasta las ${status.closeLabel}`
+    : "";
 
   // Form state to persist values on error
   const [formData, setFormData] = useState({
@@ -196,6 +213,21 @@ export function CheckoutForm({
           <FormInputError error={inputErrors.sucursal} name="sucursal" />
         )}
       </div>
+      {status && (
+        <p
+          className={`rounded-sm px-3 py-2 text-sm ${ordersClosed ? "bg-amber-100 text-amber-800" : "text-light text-opacity-70"}`}
+          role="status"
+        >
+          {ordersClosed
+            ? `Pedidos fuera de horario. Horario de pedidos hoy${status.holiday ? " (día festivo)" : ""}: ${hoursText}.`
+            : `Pedidos hoy${status.holiday ? " (día festivo)" : ""} hasta las ${status.closeLabel}.`}
+        </p>
+      )}
+      <fieldset
+        disabled={ordersClosed}
+        className={`space-y-4 transition ${ordersClosed ? "pointer-events-none select-none opacity-50 blur-[3px]" : ""}`}
+        aria-disabled={ordersClosed}
+      >
       <DateTimeSelector
         disabledDates={disabledDates}
         inputErrors={inputErrors}
@@ -210,6 +242,7 @@ export function CheckoutForm({
       )}
       <button
         type="submit"
+        disabled={ordersClosed}
         className={`${
           isPending ? "bg-brand bg-opacity-25" : "bg-light bg-opacity-5"
         } relative mt-4 w-full rounded-sm border border-light border-opacity-25 py-3 text-center leading-none transition duration-75 ease-out ~px-2/4 hover:border-brand hover:border-opacity-50 hover:bg-brand hover:bg-opacity-15 hover:text-brand-2 focus:outline-brand`}
@@ -223,6 +256,7 @@ export function CheckoutForm({
           <span>Proceder Al Pago</span>
         )}
       </button>
+      </fieldset>
     </form>
   );
 }

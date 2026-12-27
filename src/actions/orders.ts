@@ -254,7 +254,7 @@ export const orders = {
       if (notOpenUntil) {
         throw new ActionError({
           code: "BAD_REQUEST",
-          message: `Los pedidos en esta sucursal abren a las ${notOpenUntil}.`,
+          message: `Los pedidos en esta sucursal abren a las ${notOpenUntil}. Vuelve a intentarlo entonces.`,
         });
       }
 
