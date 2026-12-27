@@ -47,12 +47,6 @@ export function CheckoutForm({
     ? getOrderingStatus(selectedSucursal, now)
     : null;
   const ordersClosed = status ? !status.isOpen : false;
-  const hoursText = status
-    ? status.storeOpenLabel
-      ? `${status.storeOpenLabel} a ${status.storeCloseLabel}`
-      : `hasta las ${status.storeCloseLabel}`
-    : "";
-
   const handleSucursalChange = (keys: "all" | Set<React.Key>) => {
     if (keys !== "all" && keys.size > 0) {
       const sucursalId = Array.from(keys)[0] as string;
@@ -210,9 +204,10 @@ export function CheckoutForm({
           className="rounded-sm bg-amber-100 px-3 py-2 text-sm text-amber-800"
           role="status"
         >
-          <strong className="mr-1 font-semibold tracking-wide">CERRADO</strong>
-          Horario de pedidos{status.holiday ? " (día festivo)" : ""}:{" "}
-          {hoursText}
+          <strong className="font-semibold">
+            Tienda cerrada
+          </strong>
+          , pide tus pasteles favoritos el día de mañana
         </p>
       )}
       {status && !ordersClosed && (
