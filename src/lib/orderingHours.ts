@@ -111,20 +111,31 @@ export function getOrderingNotOpenYet(
   return notYet ? formatHm(start) : null;
 }
 
-// Hora límite para pedir en línea (para hoy o mañana). 8:00 p.m. en todas las
-// sucursales; las pastelerías 536 y 520 cierran a las 6:00 p.m. los domingos.
-// En días festivos se usa el cierre del horario especial.
+// Se cierra la puerta 30 minutos antes de la hora de cierre, porque la sesión
+// de pago de Stripe dura al menos 30 minutos: así un pago iniciado a tiempo
+// termina antes de la hora real de cierre.
+export const ORDERING_CLOSE_MARGIN_MINUTES = 30;
+
+function minusMargin({ hour, minute }: Hm): Hm {
+  const total = hour * 60 + minute - ORDERING_CLOSE_MARGIN_MINUTES;
+  return { hour: Math.floor(total / 60), minute: total % 60 };
+}
+
+// Hora límite para pagar en línea. Cierre base: 8:00 p.m. en todas las
+// sucursales (6:00 p.m. los domingos en las pastelerías 536 y 520), o el cierre
+// del horario especial en días festivos; se resta el margen de 30 minutos.
 export function getOrderingCutoff(
   sucursalId: string | undefined,
   dayOfWeek: number,
   monthDay?: string,
 ): { hour: number; minute: number; label: string } {
   const holiday = getHolidayHours(sucursalId, monthDay);
-  if (holiday) return { ...holiday.close, label: formatHm(holiday.close) };
-
   const id = sucursalId?.trim();
-  if (dayOfWeek === 0 && (id === "536" || id === "520")) {
-    return { hour: 18, minute: 0, label: "6:00 p.m." };
-  }
-  return { hour: 20, minute: 0, label: "8:00 p.m." };
+  const base: Hm = holiday
+    ? holiday.close
+    : dayOfWeek === 0 && (id === "536" || id === "520")
+      ? { hour: 18, minute: 0 }
+      : { hour: 20, minute: 0 };
+  const cutoff = minusMargin(base);
+  return { ...cutoff, label: formatHm(cutoff) };
 }
