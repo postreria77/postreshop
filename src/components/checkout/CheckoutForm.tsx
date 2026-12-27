@@ -47,6 +47,14 @@ export function CheckoutForm({
     ? getOrderingStatus(selectedSucursal, now)
     : null;
   const ordersClosed = status ? !status.isOpen : false;
+  // Form state to persist values on error
+  const [formData, setFormData] = useState({
+    nombre: "",
+    apellido: "",
+    tel: "",
+    email: "",
+  });
+
   const handleSucursalChange = (keys: "all" | Set<React.Key>) => {
     if (keys !== "all" && keys.size > 0) {
       const sucursalId = Array.from(keys)[0] as string;
