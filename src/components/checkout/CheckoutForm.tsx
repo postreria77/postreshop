@@ -48,18 +48,10 @@ export function CheckoutForm({
     : null;
   const ordersClosed = status ? !status.isOpen : false;
   const hoursText = status
-    ? status.openLabel
-      ? `${status.openLabel} a ${status.closeLabel}`
-      : `hasta las ${status.closeLabel}`
+    ? status.storeOpenLabel
+      ? `${status.storeOpenLabel} a ${status.storeCloseLabel}`
+      : `hasta las ${status.storeCloseLabel}`
     : "";
-
-  // Form state to persist values on error
-  const [formData, setFormData] = useState({
-    nombre: "",
-    apellido: "",
-    tel: "",
-    email: "",
-  });
 
   const handleSucursalChange = (keys: "all" | Set<React.Key>) => {
     if (keys !== "all" && keys.size > 0) {
@@ -213,14 +205,20 @@ export function CheckoutForm({
           <FormInputError error={inputErrors.sucursal} name="sucursal" />
         )}
       </div>
-      {status && (
+      {status && ordersClosed && (
         <p
-          className={`rounded-sm px-3 py-2 text-sm ${ordersClosed ? "bg-amber-100 text-amber-800" : "text-light text-opacity-70"}`}
+          className="rounded-sm bg-amber-100 px-3 py-2 text-sm text-amber-800"
           role="status"
         >
-          {ordersClosed
-            ? `Pedidos fuera de horario. Horario de pedidos hoy${status.holiday ? " (día festivo)" : ""}: ${hoursText}.`
-            : `Pedidos hoy${status.holiday ? " (día festivo)" : ""} hasta las ${status.closeLabel}.`}
+          <strong className="mr-1 font-semibold tracking-wide">CERRADO</strong>
+          Horario de pedidos{status.holiday ? " (día festivo)" : ""}:{" "}
+          {hoursText}
+        </p>
+      )}
+      {status && !ordersClosed && (
+        <p className="px-1 text-sm text-light text-opacity-70" role="status">
+          Pedidos hoy{status.holiday ? " (día festivo)" : ""} hasta las{" "}
+          {status.closeLabel}.
         </p>
       )}
       <fieldset
