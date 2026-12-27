@@ -193,6 +193,20 @@ export function DateTimeSelector({
     setTime(newTime);
     onTimeChange?.(newTime);
   };
+  const closedAt = (() => {
+    const mty = new Date(
+      new Date().toLocaleString("en-US", { timeZone: "America/Monterrey" }),
+    );
+    const cutoff = getOrderingCutoff(
+      selectedSucursalId,
+      mty.getDay(),
+      `${String(mty.getMonth() + 1).padStart(2, "0")}-${String(mty.getDate()).padStart(2, "0")}`,
+    );
+    const closed =
+      mty.getHours() > cutoff.hour ||
+      (mty.getHours() === cutoff.hour && mty.getMinutes() >= cutoff.minute);
+    return closed ? cutoff.label : null;
+  })();
   const notOpenUntil = (() => {
     const mty = new Date(
       new Date().toLocaleString("en-US", { timeZone: "America/Monterrey" }),
@@ -251,6 +265,12 @@ export function DateTimeSelector({
           validate={validateTime}
         />
       </div>
+      {!notOpenUntil && closedAt && (
+        <p className="col-span-2 text-sm text-amber-700" role="status">
+          Los pedidos en esta sucursal cerraron a las {closedAt}. Puedes armar
+          tu pedido, pero no podrás pagarlo hasta que abran de nuevo.
+        </p>
+      )}
       {notOpenUntil && (
         <p className="col-span-2 text-sm text-amber-700" role="status">
           Los pedidos en esta sucursal abren a las {notOpenUntil}. Puedes armar
