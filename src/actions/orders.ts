@@ -207,16 +207,6 @@ export const orders = {
       const month = String(mexicoTime.getMonth() + 1).padStart(2, "0");
       const day = String(mexicoTime.getDate()).padStart(2, "0");
       const todayString = `${year}-${month}-${day}`;
-      const tomorrow = new Date(mexicoTime);
-      tomorrow.setDate(tomorrow.getDate() + 1);
-      const tomorrowString = [
-        tomorrow.getFullYear(),
-        String(tomorrow.getMonth() + 1).padStart(2, "0"),
-        String(tomorrow.getDate()).padStart(2, "0"),
-      ].join("-");
-      const requestedDate = fecha?.slice(0, 10);
-      const isWithinOrderWindow =
-        requestedDate === todayString || requestedDate === tomorrowString;
       const sucursalId = String(sucursal).trim();
       const cutoff = getOrderingCutoff(
         sucursalId,
@@ -238,14 +228,14 @@ export const orders = {
         });
       }
 
+      // Fuera del horario no se puede pagar ningún pedido, sin importar la fecha.
       if (
-        isWithinOrderWindow &&
-        (currentHour > cutoff.hour ||
-          (currentHour === cutoff.hour && currentMinute >= cutoff.minute))
+        currentHour > cutoff.hour ||
+        (currentHour === cutoff.hour && currentMinute >= cutoff.minute)
       ) {
         throw new ActionError({
           code: "BAD_REQUEST",
-          message: `El horario de pedidos en esta sucursal finaliza a las ${cutoff.label}.`,
+          message: `Los pedidos en esta sucursal cerraron a las ${cutoff.label}. Vuelve a intentarlo cuando abran.`,
         });
       }
 
