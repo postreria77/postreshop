@@ -65,7 +65,11 @@ export function DateTimeSelector({
     // Cierre de pedidos: 8:00 p.m. (pastelerías 536/520: domingo 6:00 p.m.).
     // Carranza (50), Parque Centro (109), Pastelería Parque Centro (520) y
     // Herradura (536) no reciben pedidos hechos en sábado para el domingo.
-    const cutoff = getOrderingCutoff(selectedSucursalId, todayDow);
+    const cutoff = getOrderingCutoff(
+      selectedSucursalId,
+      todayDow,
+      `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
+    );
     if (["50", "109", "520", "536"].includes(selectedSucursalId ?? "") && isSaturday) {
       extraDays = 2;
     } else {

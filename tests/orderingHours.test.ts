@@ -50,11 +50,25 @@ describe("getOrderingCutoff", () => {
   });
 });
 
-describe("apertura en días festivos", () => {
-  it("el 25/12 y el 1/1 los pedidos abren a las 3:00 p.m. en todas", () => {
-    expect(getOrderingNotOpenYet("55", 5, 14, 30, "12-25")).toBe("3:00 p.m.");
-    expect(getOrderingNotOpenYet("55", 5, 15, 0, "12-25")).toBeNull();
-    expect(getOrderingNotOpenYet("44", 5, 10, 0, "01-01")).toBe("3:00 p.m.");
+describe("horario de pedidos en días festivos", () => {
+  it("31/12 y 1/1 usan el horario de la imagen (Postrería)", () => {
+    expect(getOrderingNotOpenYet("55", 4, 8, 0, "12-31")).toBe("8:30 a.m.");
+    expect(getOrderingNotOpenYet("55", 4, 8, 30, "12-31")).toBeNull();
+    expect(getOrderingNotOpenYet("44", 5, 12, 59, "01-01")).toBe("1:00 p.m.");
+    expect(getOrderingNotOpenYet("44", 5, 13, 0, "01-01")).toBeNull();
+    expect(getOrderingCutoff("55", 4, "12-31").label).toBe("7:00 p.m.");
+    expect(getOrderingCutoff("55", 5, "01-01").label).toBe("10:00 p.m.");
+  });
+
+  it("las pastelerías 536 y 520 tienen su propio horario", () => {
+    expect(getOrderingNotOpenYet("536", 4, 8, 59, "12-31")).toBe("9:00 a.m.");
+    expect(getOrderingCutoff("520", 4, "12-31").label).toBe("7:00 p.m.");
+    expect(getOrderingNotOpenYet("520", 5, 9, 59, "01-01")).toBe("10:00 a.m.");
+    expect(getOrderingCutoff("536", 5, "01-01").label).toBe("5:00 p.m.");
+  });
+
+  it("otros días no cambian", () => {
     expect(getOrderingNotOpenYet("55", 5, 9, 0, "12-26")).toBeNull();
+    expect(getOrderingCutoff("55", 5, "12-26").label).toBe("8:00 p.m.");
   });
 });

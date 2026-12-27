@@ -30,21 +30,51 @@ export const BRANCH_OPENING: Record<string, BranchOpening> = {
 
 export const ORDERING_DELAY_MINUTES = 20;
 
-// Días festivos en que los pedidos abren a las 3:00 p.m. en todas las sucursales
-// (fecha de hoy en formato "MM-DD").
-export const HOLIDAY_ORDERING_START: Record<string, Hm> = {
-  "12-25": { hour: 15, minute: 0 },
-  "01-01": { hour: 15, minute: 0 },
+// Horario especial para hacer pedidos en días festivos (fecha de hoy "MM-DD").
+// Postrería = todas las sucursales excepto las pastelerías 536 y 520.
+type HolidayHours = { open: Hm; close: Hm };
+export const HOLIDAY_ORDERING_HOURS: Record<
+  string,
+  { postreria: HolidayHours; pasteleria: HolidayHours }
+> = {
+  "12-24": {
+    postreria: { open: h(8, 30), close: h(18) },
+    pasteleria: { open: h(9), close: h(19) },
+  },
+  "12-25": {
+    postreria: { open: h(13), close: h(22) },
+    pasteleria: { open: h(10), close: h(17) },
+  },
+  "12-31": {
+    postreria: { open: h(8, 30), close: h(19) },
+    pasteleria: { open: h(9), close: h(19) },
+  },
+  "01-01": {
+    postreria: { open: h(13), close: h(22) },
+    pasteleria: { open: h(10), close: h(17) },
+  },
 };
+
+const PASTELERIAS = ["536", "520"];
+
+function getHolidayHours(
+  sucursalId: string | undefined,
+  monthDay?: string,
+): HolidayHours | null {
+  const day = monthDay ? HOLIDAY_ORDERING_HOURS[monthDay] : undefined;
+  if (!day) return null;
+  return PASTELERIAS.includes(sucursalId?.trim() ?? "")
+    ? day.pasteleria
+    : day.postreria;
+}
 
 export function getOrderingStart(
   sucursalId: string | undefined,
   dayOfWeek: number,
   monthDay?: string,
 ): Hm | null {
-  if (monthDay && HOLIDAY_ORDERING_START[monthDay]) {
-    return HOLIDAY_ORDERING_START[monthDay];
-  }
+  const holiday = getHolidayHours(sucursalId, monthDay);
+  if (holiday) return holiday.open;
   const opening = sucursalId ? BRANCH_OPENING[sucursalId.trim()] : undefined;
   if (!opening) return null;
 
@@ -83,10 +113,15 @@ export function getOrderingNotOpenYet(
 
 // Hora límite para pedir en línea (para hoy o mañana). 8:00 p.m. en todas las
 // sucursales; las pastelerías 536 y 520 cierran a las 6:00 p.m. los domingos.
+// En días festivos se usa el cierre del horario especial.
 export function getOrderingCutoff(
   sucursalId: string | undefined,
   dayOfWeek: number,
+  monthDay?: string,
 ): { hour: number; minute: number; label: string } {
+  const holiday = getHolidayHours(sucursalId, monthDay);
+  if (holiday) return { ...holiday.close, label: formatHm(holiday.close) };
+
   const id = sucursalId?.trim();
   if (dayOfWeek === 0 && (id === "536" || id === "520")) {
     return { hour: 18, minute: 0, label: "6:00 p.m." };
