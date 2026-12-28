@@ -209,7 +209,10 @@ export const POST: APIRoute = async ({ request, callAction }) => {
         return new Response("Error updating order", { status: 500 });
       } else if (data) {
         if (!event.livemode) {
-          if (data.sucursalId !== "43" || data.productos.length !== 1 || !["81", "1142", "1128"].includes(data.productos[0].producto) || !["68", "1069"].includes(data.productos[0].presentacion) || data.nombre !== "prueba — no preparar") {
+          const isCakeTestOrder = data.sucursalId === "43" && data.productos.length === 1 && ["81", "1142", "1128"].includes(data.productos[0].producto) && ["68", "1069"].includes(data.productos[0].presentacion) && data.nombre === "prueba — no preparar";
+          // Roscas medianas de prueba (cualquier sucursal): Postrería 918/919 pres. 29, Pastelería 247/248 pres. 400
+          const isRoscaTestOrder = data.productos.length === 1 && ["918", "919", "247", "248"].includes(data.productos[0].producto) && ["29", "400"].includes(data.productos[0].presentacion) && data.nombre === "prueba — no preparar";
+          if (!isCakeTestOrder && !isRoscaTestOrder) {
             return new Response("Invalid test order", { status: 400 });
           }
           data.productos[0].comentarios = "PRUEBA — NO PREPARAR";
