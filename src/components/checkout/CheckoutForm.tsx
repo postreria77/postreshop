@@ -270,12 +270,6 @@ export function CheckoutForm({
           <FormInputError error={inputErrors.sucursal} name="sucursal" />
         )}
       </div>
-      {status && !ordersClosed && (
-        <p className="px-1 text-sm text-light text-opacity-70" role="status">
-          Pedidos hoy{status.holiday ? " (día festivo)" : ""} hasta las{" "}
-          {status.closeLabel}.
-        </p>
-      )}
       </fieldset>
       <fieldset
         disabled={showClosed}
