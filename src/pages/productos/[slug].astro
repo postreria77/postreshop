@@ -45,6 +45,14 @@ const precio = getPresentacionPrice(categoria, presentacion);
 const descuento = getPresentacionDiscount(categoria, presentacion);
 
 const detalles = producto.detalles as ProductoDetalles;
+
+const formatPrice = (amount: number) =>
+  new Intl.NumberFormat("es-MX", {
+    style: "currency",
+    currency: "MXN",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(amount);
 ---
 
 <Layout title={nombre} description={descripcion}>
@@ -81,7 +89,7 @@ const detalles = producto.detalles as ProductoDetalles;
         <p class="mb-2 font-light leading-relaxed opacity-60 ~text-lg/xl">
           {descripcion}
         </p>
-        <div class="mt-8 flex items-center gap-4">
+        <div class="mt-8 flex items-center justify-between gap-4 border-t border-dashed border-light/30 pt-6">
           <AddToCart
             id={ids_sistema.postreria}
             id_pasteleria={ids_sistema.pasteleria}
@@ -100,6 +108,18 @@ const detalles = producto.detalles as ProductoDetalles;
             buttonSize="large"
             client:only>Anadir al carrito</AddToCart
           >
+          <p class="flex flex-col items-end">
+            {
+              descuento > 0 && (
+                <span class="text-lg line-through opacity-50">
+                  {formatPrice(precio)}
+                </span>
+              )
+            }
+            <span class="text-3xl font-medium">
+              {formatPrice(precio - descuento)}
+            </span>
+          </p>
         </div>
       </div>
     </div>
