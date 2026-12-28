@@ -133,7 +133,7 @@ export const PRODUCTOS_PRESENTACIONES_PRICES: ProductsPricesType = {
   },
   roscas: {
     grande: 870,
-    mediana: 670,
+    mediana: 690,
   },
 };
 
@@ -145,7 +145,7 @@ export const PRODUCTOS_PRESENTACIONES_DISCOUNTS: ProductsPricesType = {
   },
   roscas: {
     grande: 80,
-    mediana: 80,
+    mediana: 69, // 10% de descuento Postre Shop
   },
 };
 
