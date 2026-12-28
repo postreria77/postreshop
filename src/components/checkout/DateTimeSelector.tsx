@@ -11,6 +11,12 @@ import { cartItems } from "@/store";
 import type { DisabledDateTime } from "db/config";
 import FormInputError from "@/components/checkout/FormInputError";
 import { getOrderingCutoff } from "@/lib/orderingHours";
+import {
+  ROSCA_DATES,
+  ROSCA_FIRST_DAY,
+  ROSCA_LAST_DAY,
+  getRoscaTimeWindow,
+} from "@/lib/specialOrderConditions";
 
 type DateTimeSelectorProps = {
   disabledDates: DisabledDateTime[];
@@ -30,13 +36,11 @@ export function DateTimeSelector({
   const [date, setDate] = useState<any>(null);
   const [time, setTime] = useState<any>(new Time(13));
 
-  // 🫓 Roscas de Reyes: solo se pueden recoger el 5 y 6 de enero de 2027
+  // 🫓 Roscas de Reyes: solo se pueden recoger del 3 al 6 de enero de 2027
   const $items = useStore(cartItems);
   const hasRosca = Object.values($items).some(
     (item) => item.category === "roscas",
   );
-  const ROSCA_FIRST_DAY = "2027-01-05";
-  const ROSCA_LAST_DAY = "2027-01-06";
 
   // 📅 Fecha mínima según sucursal y hora actual (horario normal)
   const minimumDate = useMemo(() => {
@@ -119,13 +123,17 @@ export function DateTimeSelector({
       String(selectedSucursalId ?? "").trim(),
     );
 
-    // Roscas: 5 ene desde 3 pm, 6 ene desde 12 pm (hasta 8 pm)
+    // Roscas: horario según día y sucursal (ver getRoscaTimeWindow)
     if (hasRosca) {
-      if (formattedSelectedDate === ROSCA_FIRST_DAY) {
-        return { min: new Time(15), max: new Time(20) };
-      }
-      if (formattedSelectedDate === ROSCA_LAST_DAY) {
-        return { min: new Time(12), max: new Time(20) };
+      const roscaWindow = getRoscaTimeWindow(
+        formattedSelectedDate,
+        selectedSucursalId,
+      );
+      if (roscaWindow) {
+        return {
+          min: new Time(roscaWindow.startHour),
+          max: new Time(roscaWindow.endHour),
+        };
       }
     }
 
@@ -150,11 +158,7 @@ export function DateTimeSelector({
   const isDateUnavailable = (date: any): boolean => {
     const formattedSelectedDate = formatDateToString(date);
 
-    if (
-      hasRosca &&
-      formattedSelectedDate !== ROSCA_FIRST_DAY &&
-      formattedSelectedDate !== ROSCA_LAST_DAY
-    ) {
+    if (hasRosca && !ROSCA_DATES.includes(formattedSelectedDate)) {
       return true;
     }
 

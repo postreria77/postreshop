@@ -130,8 +130,8 @@ export const orders = {
         parsedProducts,
         fecha,
         hora,
+        String(sucursal ?? "").trim(),
       );
-      console.log(available);
 
       if (!available) {
         throw new ActionError({
