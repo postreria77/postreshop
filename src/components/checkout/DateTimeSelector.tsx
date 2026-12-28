@@ -1,6 +1,13 @@
 import { useState, useMemo } from "react";
 import { DatePicker, TimeInput } from "@heroui/react";
-import { today, getLocalTimeZone, Time } from "@internationalized/date";
+import {
+  today,
+  getLocalTimeZone,
+  parseDate,
+  Time,
+} from "@internationalized/date";
+import { useStore } from "@nanostores/react";
+import { cartItems } from "@/store";
 import type { DisabledDateTime } from "db/config";
 import FormInputError from "@/components/checkout/FormInputError";
 import { getOrderingCutoff } from "@/lib/orderingHours";
@@ -22,6 +29,14 @@ export function DateTimeSelector({
 }: DateTimeSelectorProps) {
   const [date, setDate] = useState<any>(null);
   const [time, setTime] = useState<any>(new Time(13));
+
+  // 🫓 Roscas de Reyes: solo se pueden recoger el 5 y 6 de enero de 2027
+  const $items = useStore(cartItems);
+  const hasRosca = Object.values($items).some(
+    (item) => item.category === "roscas",
+  );
+  const ROSCA_FIRST_DAY = "2027-01-05";
+  const ROSCA_LAST_DAY = "2027-01-06";
 
   // 📅 Fecha mínima según sucursal y hora actual (horario normal)
   const minimumDate = useMemo(() => {
@@ -104,6 +119,16 @@ export function DateTimeSelector({
       String(selectedSucursalId ?? "").trim(),
     );
 
+    // Roscas: 5 ene desde 3 pm, 6 ene desde 12 pm (hasta 8 pm)
+    if (hasRosca) {
+      if (formattedSelectedDate === ROSCA_FIRST_DAY) {
+        return { min: new Time(15), max: new Time(20) };
+      }
+      if (formattedSelectedDate === ROSCA_LAST_DAY) {
+        return { min: new Time(12), max: new Time(20) };
+      }
+    }
+
     // 30 dic → 1 pm a 8 pm (todas)
     if (mmdd === "12-30") {
       return { min: new Time(13), max: new Time(20) };
@@ -124,6 +149,14 @@ export function DateTimeSelector({
 
   const isDateUnavailable = (date: any): boolean => {
     const formattedSelectedDate = formatDateToString(date);
+
+    if (
+      hasRosca &&
+      formattedSelectedDate !== ROSCA_FIRST_DAY &&
+      formattedSelectedDate !== ROSCA_LAST_DAY
+    ) {
+      return true;
+    }
 
     return disabledDates.some((disabledDate) => {
       if (disabledDate.date !== formattedSelectedDate) {
@@ -187,6 +220,13 @@ export function DateTimeSelector({
   const handleDateChange = (newDate: any) => {
     setDate(newDate);
     onDateChange?.(newDate);
+
+    // Si la hora elegida queda fuera de la ventana de ese día, sube al mínimo
+    const window = getSpecialTimeWindow(newDate);
+    if (window && time && time.hour < window.min.hour) {
+      setTime(window.min);
+      onTimeChange?.(window.min);
+    }
   };
 
   const handleTimeChange = (newTime: any) => {
@@ -211,8 +251,17 @@ export function DateTimeSelector({
           label="Fecha"
           value={date}
           onChange={handleDateChange}
-          maxValue={today(getLocalTimeZone()).add({ days: 30 }) as any}
-          minValue={minimumDate as any}
+          maxValue={
+            (hasRosca
+              ? parseDate(ROSCA_LAST_DAY)
+              : today(getLocalTimeZone()).add({ days: 30 })) as any
+          }
+          minValue={
+            (hasRosca ? parseDate(ROSCA_FIRST_DAY) : minimumDate) as any
+          }
+          placeholderValue={
+            hasRosca ? (parseDate(ROSCA_FIRST_DAY) as any) : undefined
+          }
           isDateUnavailable={isDateUnavailable}
           isRequired
           radius="sm"

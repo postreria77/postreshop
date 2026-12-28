@@ -129,15 +129,40 @@ export function getOrderingCutoff(
   dayOfWeek: number,
   monthDay?: string,
 ): { hour: number; minute: number; label: string } {
+  const cutoff = minusMargin(getBaseClose(sucursalId, dayOfWeek, monthDay));
+  return { ...cutoff, label: formatHm(cutoff) };
+}
+
+// Cierre de pedidos "oficial" (sin el margen de 30 minutos).
+function getBaseClose(
+  sucursalId: string | undefined,
+  dayOfWeek: number,
+  monthDay?: string,
+): Hm {
   const holiday = getHolidayHours(sucursalId, monthDay);
   const id = sucursalId?.trim();
-  const base: Hm = holiday
+  return holiday
     ? holiday.close
     : dayOfWeek === 0 && (id === "536" || id === "520")
       ? { hour: 18, minute: 0 }
       : { hour: 20, minute: 0 };
-  const cutoff = minusMargin(base);
-  return { ...cutoff, label: formatHm(cutoff) };
+}
+
+// Hora de apertura real de la sucursal (sin los minutos de espera).
+function getStoreOpen(
+  sucursalId: string | undefined,
+  dayOfWeek: number,
+  monthDay?: string,
+): Hm | null {
+  const holiday = getHolidayHours(sucursalId, monthDay);
+  if (holiday) return holiday.open;
+  const opening = sucursalId ? BRANCH_OPENING[sucursalId.trim()] : undefined;
+  if (!opening) return null;
+  return dayOfWeek === 0
+    ? (opening.sunday ?? opening.open)
+    : dayOfWeek === 6
+      ? (opening.saturday ?? opening.open)
+      : opening.open;
 }
 
 // Estado del horario de pedidos para una sucursal. `now` debe ser una fecha
@@ -147,6 +172,7 @@ export function getOrderingStatus(sucursalId: string | undefined, now: Date) {
   const monthDay = `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const start = getOrderingStart(sucursalId, dayOfWeek, monthDay);
   const cutoff = getOrderingCutoff(sucursalId, dayOfWeek, monthDay);
+  const storeOpen = getStoreOpen(sucursalId, dayOfWeek, monthDay);
   const minutes = now.getHours() * 60 + now.getMinutes();
   const beforeOpen = start ? minutes < start.hour * 60 + start.minute : false;
   const afterClose = minutes >= cutoff.hour * 60 + cutoff.minute;
@@ -154,6 +180,10 @@ export function getOrderingStatus(sucursalId: string | undefined, now: Date) {
     isOpen: !beforeOpen && !afterClose,
     openLabel: start ? formatHm(start) : null,
     closeLabel: cutoff.label,
+    // Horario que se muestra al cliente: apertura real y cierre oficial,
+    // sin los minutos de espera ni el margen de 30 minutos.
+    storeOpenLabel: storeOpen ? formatHm(storeOpen) : null,
+    storeCloseLabel: formatHm(getBaseClose(sucursalId, dayOfWeek, monthDay)),
     holiday: Boolean(HOLIDAY_ORDERING_HOURS[monthDay]),
   };
 }

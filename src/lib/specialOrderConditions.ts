@@ -9,7 +9,7 @@ export function checkRoscaAvailability(
   console.log("isRosca:", isRosca);
   if (!isRosca) return { available: true, message: "" };
 
-  const availableDates = ["2026-01-05", "2026-01-06"];
+  const availableDates = ["2027-01-05", "2027-01-06"];
   if (!availableDates.includes(date))
     return {
       available: false,
@@ -21,7 +21,7 @@ export function checkRoscaAvailability(
   const [hour, minute, second] = time.split(":").map(Number);
   const timeInMinutes = hour * 60 + minute;
 
-  if (date === "2026-01-05") {
+  if (date === "2027-01-05") {
     // Orders must be between 15:00 and 20:00
     const startTime = 15 * 60; // 15:00 in minutes
     const endTime = 20 * 60; // 20:00 in minutes
@@ -32,7 +32,7 @@ export function checkRoscaAvailability(
     };
   }
 
-  if (date === "2026-01-06") {
+  if (date === "2027-01-06") {
     // Orders must be between 12:00 and 20:00
     const startTime = 12 * 60; // 12:00 in minutes
     const endTime = 20 * 60; // 20:00 in minutes
