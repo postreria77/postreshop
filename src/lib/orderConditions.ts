@@ -120,8 +120,7 @@ export async function isProductBlockedForSucursal(
       ) {
         return {
           blocked: true,
-          message:
-            "Un producto no está disponible para la sucursal seleccionada en esta fecha",
+          message: "Producto agotado",
         };
       }
     }
@@ -140,7 +139,7 @@ export async function isProductBlockedForSucursal(
       if (blockedProducts.includes(productId)) {
         return {
           blocked: true,
-          message: "Un producto no está disponible en esta fecha",
+          message: "Producto agotado",
         };
       }
     }
@@ -288,9 +287,7 @@ export async function checkBlockedProductsForSucursal(
         ) {
           if (!blockedProducts.includes(producto.stripePriceId)) {
             blockedProducts.push(producto.stripePriceId);
-            messages.push(
-              "Algunos productos no están disponibles para la sucursal seleccionada en esta fecha",
-            );
+            messages.push("Producto agotado");
           }
           break;
         }
@@ -318,9 +315,7 @@ export async function checkBlockedProductsForSucursal(
         if (blockedProductsInEntry.includes(producto.stripePriceId)) {
           if (!blockedProducts.includes(producto.stripePriceId)) {
             blockedProducts.push(producto.stripePriceId);
-            messages.push(
-              "Algunos productos no están disponibles en esta fecha",
-            );
+            messages.push("Producto agotado");
           }
           break;
         }
