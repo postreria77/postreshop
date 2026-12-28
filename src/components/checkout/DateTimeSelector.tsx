@@ -266,6 +266,7 @@ export function DateTimeSelector({
           isRequired
           radius="sm"
           errorMessage={"Selecciona una fecha"}
+          classNames={{ errorMessage: "text-sm font-medium" }}
         />
         {inputErrors.fecha && (
           <FormInputError error={inputErrors.fecha} name="fecha" />
@@ -286,6 +287,7 @@ export function DateTimeSelector({
           isRequired
           radius="sm"
           validate={validateTime}
+          classNames={{ errorMessage: "text-sm font-medium" }}
         />
       </div>
     </div>
