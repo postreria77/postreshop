@@ -5,6 +5,11 @@ const secretKey = getSecret("STRIPE_SECRET_KEY")!;
 export const isStripeTest = secretKey?.startsWith("sk_test_") ?? false;
 export const isPatch5Test = isStripeTest && process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "patch-5";
 export const ALEMAN_TEST_PRICE = "price_1UVz6G2N0hejjjHD3eOKpbmb";
+// Roscas de Reyes 2027 (mediana, $621) en modo de prueba, por id de producto en RMS (postrería)
+export const ROSCA_TEST_PRICES: Record<string, string> = {
+  "918": "price_1Urhif2N0hejjjHDoB2MN18r", // Pecan Cheesecake
+  "919": "price_1Urhj32N0hejjjHDclYMO2ph", // Nutella Fresa
+};
 export const ALMOND_TOFFEE_TEST_PRICES = {
   tradicional: "price_1Qg4ku2N0hejjjHDeX1nriKg",
   anytime: "price_1QiMyG2N0hejjjHDlVycqmZ8",
