@@ -16,10 +16,14 @@ const pasteles = await db
   .from(Pasteles)
   .where(eq(Pasteles.archived, false));
 
-const productos = await db
-  .select()
-  .from(Productos)
-  .where(eq(Productos.archived, false));
+// Solo en la vista previa de patch-5 (llave de prueba): muestra las roscas medianas
+// aunque estén ocultas en la base de datos, para probar el pago sin afectar main.
+const { isPatch5Test } = await import("@/lib/stripe");
+const productos = isPatch5Test
+  ? (await db.select().from(Productos)).filter(
+      (p) => p.categoria === "roscas" && p.presentacion === "mediana",
+    )
+  : await db.select().from(Productos).where(eq(Productos.archived, false));
 
 const roscas = productos.filter((producto) => producto.categoria === "roscas");
 ---

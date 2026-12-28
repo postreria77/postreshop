@@ -16,10 +16,16 @@ import {
 } from "@/lib/pricesConfig";
 
 export const getStaticPaths = (async () => {
-  const productos = await db
-    .select()
-    .from(Productos)
-    .where(eq(Productos.archived, false));
+  // Solo en la vista previa de patch-5 (llave de prueba): incluye roscas medianas ocultas
+  const { isPatch5Test } = await import("@/lib/stripe");
+  const productos = isPatch5Test
+    ? (await db.select().from(Productos)).filter(
+        (p) => p.categoria === "roscas" && p.presentacion === "mediana",
+      )
+    : await db
+        .select()
+        .from(Productos)
+        .where(eq(Productos.archived, false));
 
   return productos.map((producto) => {
     return {
