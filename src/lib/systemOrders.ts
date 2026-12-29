@@ -78,6 +78,8 @@ export async function checkSpecialDate(
   
     { id: "5", date: "2026-12-23", type: "1" },
     { id: "6", date: "2026-12-24", type: "2" },
+    { id: "7", date: "2026-12-30", type: "1" },
+    { id: "8", date: "2026-12-31", type: "2" },
     ];
 
   const specialDate = specialDates.find((d) => d.date === date);
