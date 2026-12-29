@@ -21,7 +21,7 @@ type CheckoutFormProps = {
   test?: Boolean;
 };
 
-function ClosedNotice() {
+function ClosedNotice({ openLabel }: { openLabel: string }) {
   const linkClass =
     "inline-flex size-9 items-center justify-center rounded-full bg-amber-200/70 text-amber-900 transition hover:bg-amber-300";
   return (
@@ -31,7 +31,7 @@ function ClosedNotice() {
     >
       <p className="text-sm leading-snug">
         <strong className="font-semibold">Tienda Cerrada.</strong> Pide tus
-        pasteles favoritos a partir de las 9:00 a. m.
+        pasteles favoritos a partir de las {openLabel}.
       </p>
       <div className="flex shrink-0 gap-2">
         <a
@@ -178,7 +178,13 @@ export function CheckoutForm({
       ) : (
         <CheckoutProductsInput selectedDate={selectedDate} />
       )}
-      {showClosed && <ClosedNotice />}
+      {showClosed && (
+        <ClosedNotice
+          openLabel={(status?.openLabel ?? "9:00 a.m.")
+            .replace("a.m.", "a. m.")
+            .replace("p.m.", "p. m.")}
+        />
+      )}
       <fieldset
         disabled={!selectedSucursal && allClosed}
         className={`space-y-4 transition ${!selectedSucursal && allClosed ? blurClasses : ""}`}
