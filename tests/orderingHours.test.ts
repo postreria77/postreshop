@@ -5,24 +5,27 @@ import {
 } from "../src/lib/orderingHours";
 
 describe("orderingHours", () => {
-  it("abre pedidos 20 minutos después de la apertura", () => {
-    expect(getOrderingStart("55", 3)).toEqual({ hour: 8, minute: 20 });
-    expect(getOrderingStart("44", 3)).toEqual({ hour: 8, minute: 50 });
-    expect(getOrderingStart("49", 3)).toEqual({ hour: 11, minute: 20 });
+  it("abre pedidos a las 9:00 a. m. en todas las sucursales, y a las 11:00 a. m. en Paseo La Fe", () => {
+    expect(getOrderingStart("55", 3)).toEqual({ hour: 9, minute: 0 });
+    expect(getOrderingStart("44", 3)).toEqual({ hour: 9, minute: 0 });
+    expect(getOrderingStart("109", 3)).toEqual({ hour: 9, minute: 0 });
+    expect(getOrderingStart("49", 3)).toEqual({ hour: 11, minute: 0 });
   });
 
-  it("usa el horario especial de sábado y domingo", () => {
-    expect(getOrderingStart("109", 3)).toEqual({ hour: 8, minute: 20 });
-    expect(getOrderingStart("109", 6)).toEqual({ hour: 8, minute: 50 });
-    expect(getOrderingStart("536", 0)).toEqual({ hour: 10, minute: 20 });
-    expect(getOrderingStart("50", 0)).toEqual({ hour: 13, minute: 20 });
+  it("sábado y domingo abren igual que entre semana", () => {
+    expect(getOrderingStart("109", 6)).toEqual({ hour: 9, minute: 0 });
+    expect(getOrderingStart("536", 0)).toEqual({ hour: 9, minute: 0 });
+    expect(getOrderingStart("50", 0)).toEqual({ hour: 9, minute: 0 });
+    expect(getOrderingStart("49", 0)).toEqual({ hour: 11, minute: 0 });
   });
 
   it("bloquea antes de la apertura y permite desde ahí", () => {
-    expect(getOrderingNotOpenYet("41", 2, 1, 0)).toBe("9:20 a.m.");
-    expect(getOrderingNotOpenYet("41", 2, 9, 19)).toBe("9:20 a.m.");
-    expect(getOrderingNotOpenYet("41", 2, 9, 20)).toBeNull();
+    expect(getOrderingNotOpenYet("41", 2, 1, 0)).toBe("9:00 a.m.");
+    expect(getOrderingNotOpenYet("41", 2, 8, 59)).toBe("9:00 a.m.");
+    expect(getOrderingNotOpenYet("41", 2, 9, 0)).toBeNull();
     expect(getOrderingNotOpenYet("41", 2, 15, 0)).toBeNull();
+    expect(getOrderingNotOpenYet("49", 2, 10, 59)).toBe("11:00 a.m.");
+    expect(getOrderingNotOpenYet("49", 2, 11, 0)).toBeNull();
   });
 
   it("no restringe sucursales desconocidas", () => {
@@ -79,8 +82,8 @@ describe("getOrderingStatus", () => {
   // 2026-12-30 es miércoles; 2026-12-31 es festivo
   it("día normal: abierto, antes de abrir y después del cierre", () => {
     const at = (h: number, m: number) => new Date(2026, 11, 30, h, m);
-    expect(getOrderingStatus("55", at(8, 4)).isOpen).toBe(false);
-    expect(getOrderingStatus("55", at(8, 20)).isOpen).toBe(true);
+    expect(getOrderingStatus("55", at(8, 59)).isOpen).toBe(false);
+    expect(getOrderingStatus("55", at(9, 0)).isOpen).toBe(true);
     expect(getOrderingStatus("55", at(19, 29)).isOpen).toBe(true);
     const closed = getOrderingStatus("55", at(19, 30));
     expect(closed.isOpen).toBe(false);

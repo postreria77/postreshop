@@ -31,7 +31,7 @@ function ClosedNotice() {
     >
       <p className="text-sm leading-snug">
         <strong className="font-semibold">Tienda Cerrada.</strong> Pide tus
-        pasteles favoritos el día de mañana.
+        pasteles favoritos a partir de las 9:00 a. m.
       </p>
       <div className="flex shrink-0 gap-2">
         <a
