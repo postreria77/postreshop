@@ -9,13 +9,14 @@ type BranchOpening = {
 const h = (hour: number, minute = 0): Hm => ({ hour, minute });
 
 // Hora a la que abren los pedidos online de cada sucursal (según María):
-// todas a las 9:00 a. m., excepto Paseo La Fe a las 11:00 a. m.
+// todas a las 9:00 a. m., excepto Paseo La Fe (11:00 a. m.) y, los domingos,
+// Carranza (1:00 p. m.) y Herradura Pastelería (10:00 a. m.).
 export const BRANCH_OPENING: Record<string, BranchOpening> = {
   "41": { open: h(9) }, // Colorines
   "43": { open: h(9) }, // Cumbres
   "44": { open: h(9) }, // Serena
   "49": { open: h(11) }, // Paseo La Fe
-  "50": { open: h(9) }, // Carranza (Saltillo)
+  "50": { open: h(9), sunday: h(13) }, // Carranza (Saltillo)
   "51": { open: h(9) }, // Apodaca
   "55": { open: h(9) }, // Qin
   "75": { open: h(9) }, // Santa Catarina
@@ -24,7 +25,7 @@ export const BRANCH_OPENING: Record<string, BranchOpening> = {
   "518": { open: h(9) }, // San Nicolás
   "520": { open: h(9) }, // Pastelería Parque Centro
   "521": { open: h(9) }, // Encino (Contry)
-  "536": { open: h(9) }, // Herradura Pastelería
+  "536": { open: h(9), sunday: h(10) }, // Herradura Pastelería
   "560": { open: h(9) }, // La Proeza
 };
 

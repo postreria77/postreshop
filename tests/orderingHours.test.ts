@@ -12,10 +12,13 @@ describe("orderingHours", () => {
     expect(getOrderingStart("49", 3)).toEqual({ hour: 11, minute: 0 });
   });
 
-  it("sábado y domingo abren igual que entre semana", () => {
+  it("sábado y domingo: igual que entre semana, salvo Carranza y Herradura los domingos", () => {
     expect(getOrderingStart("109", 6)).toEqual({ hour: 9, minute: 0 });
-    expect(getOrderingStart("536", 0)).toEqual({ hour: 9, minute: 0 });
-    expect(getOrderingStart("50", 0)).toEqual({ hour: 9, minute: 0 });
+    expect(getOrderingStart("109", 0)).toEqual({ hour: 9, minute: 0 });
+    expect(getOrderingStart("50", 6)).toEqual({ hour: 9, minute: 0 });
+    expect(getOrderingStart("50", 0)).toEqual({ hour: 13, minute: 0 });
+    expect(getOrderingStart("536", 6)).toEqual({ hour: 9, minute: 0 });
+    expect(getOrderingStart("536", 0)).toEqual({ hour: 10, minute: 0 });
     expect(getOrderingStart("49", 0)).toEqual({ hour: 11, minute: 0 });
   });
 
