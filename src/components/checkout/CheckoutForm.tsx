@@ -33,7 +33,7 @@ function ClosedNotice({ openLabel }: { openLabel: string | null }) {
       <p className="text-sm leading-snug">
         <strong className="font-semibold">Tienda Cerrada.</strong> Pide tus
         pasteles favoritos{" "}
-        {openLabel ? `a partir de las ${openLabel}.` : "el día de mañana."}
+        {openLabel ? `a partir de ${openLabel}.` : "el día de mañana."}
       </p>
       <div className="flex shrink-0 gap-2">
         <a
