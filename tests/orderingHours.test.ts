@@ -102,3 +102,22 @@ describe("getOrderingStatus", () => {
     expect(st.isOpen).toBe(true);
   });
 });
+
+describe("getOrderingStatus: antes de abrir o después de cerrar", () => {
+  // 2027-01-02 es sábado; 2027-01-03 es domingo
+  it("domingo en Carranza a las 10 a. m.: aún no abre (1:00 p. m.)", () => {
+    const st = getOrderingStatus("50", new Date(2027, 0, 3, 10, 0));
+    expect(st.isOpen).toBe(false);
+    expect(st.beforeOpen).toBe(true);
+    expect(st.afterClose).toBe(false);
+    expect(st.openLabel).toBe("1:00 p.m.");
+  });
+
+  it("sábado a las 8 p. m.: ya cerró (el aviso dice mañana)", () => {
+    const st = getOrderingStatus("50", new Date(2027, 0, 2, 20, 0));
+    expect(st.isOpen).toBe(false);
+    expect(st.beforeOpen).toBe(false);
+    expect(st.afterClose).toBe(true);
+  });
+});
+

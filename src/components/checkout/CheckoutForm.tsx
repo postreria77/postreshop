@@ -21,7 +21,8 @@ type CheckoutFormProps = {
   test?: Boolean;
 };
 
-function ClosedNotice({ openLabel }: { openLabel: string }) {
+// Si todavía no abre: dice la hora de apertura. Si ya cerró: dice "mañana".
+function ClosedNotice({ openLabel }: { openLabel: string | null }) {
   const linkClass =
     "inline-flex size-9 items-center justify-center rounded-full bg-amber-200/70 text-amber-900 transition hover:bg-amber-300";
   return (
@@ -31,7 +32,8 @@ function ClosedNotice({ openLabel }: { openLabel: string }) {
     >
       <p className="text-sm leading-snug">
         <strong className="font-semibold">Tienda Cerrada.</strong> Pide tus
-        pasteles favoritos a partir de las {openLabel}.
+        pasteles favoritos{" "}
+        {openLabel ? `a partir de las ${openLabel}.` : "el día de mañana."}
       </p>
       <div className="flex shrink-0 gap-2">
         <a
@@ -103,6 +105,17 @@ export function CheckoutForm({
     sucursales.length > 0 &&
     sucursales.every((sucursal) => !getOrderingStatus(sucursal.id, now).isOpen);
   const showClosed = selectedSucursal ? ordersClosed : allClosed;
+  // Hora de apertura si aún no abren pedidos; null si ya cerraron (dice "mañana").
+  const allBeforeOpen =
+    sucursales.length > 0 &&
+    sucursales.every((sucursal) => getOrderingStatus(sucursal.id, now).beforeOpen);
+  const beforeOpenLabel = selectedSucursal
+    ? status?.beforeOpen
+      ? status.openLabel
+      : null
+    : allBeforeOpen
+      ? "9:00 a.m."
+      : null;
   const blurClasses =
     "pointer-events-none select-none opacity-50 blur-[3px]";
   // Form state to persist values on error
@@ -180,9 +193,11 @@ export function CheckoutForm({
       )}
       {showClosed && (
         <ClosedNotice
-          openLabel={(status?.openLabel ?? "9:00 a.m.")
-            .replace("a.m.", "a. m.")
-            .replace("p.m.", "p. m.")}
+          openLabel={
+            beforeOpenLabel
+              ? beforeOpenLabel.replace("a.m.", "a. m.").replace("p.m.", "p. m.")
+              : null
+          }
         />
       )}
       <fieldset

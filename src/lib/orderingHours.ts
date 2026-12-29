@@ -180,6 +180,8 @@ export function getOrderingStatus(sucursalId: string | undefined, now: Date) {
   const afterClose = minutes >= cutoff.hour * 60 + cutoff.minute;
   return {
     isOpen: !beforeOpen && !afterClose,
+    beforeOpen,
+    afterClose,
     openLabel: start ? formatHm(start) : null,
     closeLabel: cutoff.label,
     // Horario que se muestra al cliente: apertura real y cierre oficial,
