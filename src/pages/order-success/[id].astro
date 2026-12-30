@@ -66,10 +66,19 @@ const productosOrden = productos
     // Use TypeScript type guard to validate and get price safely
     const importe = getPresentacionPrice(p.categoria, p.presentacion);
 
-    const producto = roscas.find((producto) => {
+    // La rosca grande y la mediana comparten el mismo ID de sistema: se busca
+    // también por presentación para no mostrar la foto de la otra.
+    const mismasIds = roscas.filter((producto) => {
       const parsedIds = producto.ids_sistema as ProductosIdsSistema;
       return parsedIds.postreria === p.id;
     });
+    const producto =
+      mismasIds.find(
+        (producto) =>
+          producto.presentacion.toLowerCase() ===
+          String(p.presentacion).toLowerCase(),
+      ) ??
+      mismasIds[0];
     return {
       ...p,
       nombre: producto?.nombre || "",
