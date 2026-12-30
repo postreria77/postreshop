@@ -10,6 +10,7 @@ import { db, eq, Orders, Pasteles, Productos, inArray } from "astro:db";
 import type { OrderProduct, ProductosIdsSistema } from "db/config";
 import { Sucursales } from "astro:db";
 import { getPresentacionPrice } from "@lib/pricesConfig";
+import { stripe } from "@/lib/stripe";
 
 const { id } = Astro.params;
 const numberId = Number(id);
@@ -60,9 +61,10 @@ const pastelesOrden = productos
     } as OrderDetailsProduct;
   });
 
-const productosOrden = productos
+const productosOrden = await Promise.all(
+  productos
   .filter((p) => p.categoria !== "pasteles")
-  .map((p) => {
+  .map(async (p) => {
     // Use TypeScript type guard to validate and get price safely
     const importe = getPresentacionPrice(p.categoria, p.presentacion);
 
@@ -79,14 +81,26 @@ const productosOrden = productos
           String(p.presentacion).toLowerCase(),
       ) ??
       mismasIds[0];
+    // El pedido guarda el precio de lista; lo que se cobró es el precio de
+    // Stripe (ej. rosca mediana $690 -> $621 con 10% de descuento).
+    let cobrado = p.precio ?? importe;
+    if (producto?.precioStripe) {
+      try {
+        const price = await stripe.prices.retrieve(producto.precioStripe);
+        if (price.unit_amount) cobrado = price.unit_amount / 100;
+      } catch {
+        // Si Stripe no responde, se queda el precio guardado.
+      }
+    }
     return {
       ...p,
       nombre: producto?.nombre || "",
       precio: producto?.precioStripe || 0,
       imagen: producto?.imagen || "",
-      importe: p.precio ?? importe,
+      importe: cobrado,
     } as OrderDetailsProduct;
-  });
+  }),
+);
 
 const sucursal = await db
   .select()
